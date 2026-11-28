@@ -1,4 +1,4 @@
-# Cierre que Enseña
+# Close Learn
 
 **Track 1 · Problemáticas de la educación · Hackathon EduTech Eight Academy by n8n · Quito, 27–28 nov 2026**
 
