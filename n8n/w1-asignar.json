@@ -203,11 +203,16 @@
         600
       ],
       "parameters": {
-        "authentication": "basicAuth",
         "formTitle": "Asignar práctica",
         "formDescription": "Datos ficticios de demostración. No escribas nombres de estudiantes.",
         "formFields": {
           "values": [
+            {
+              "fieldLabel": "Código de acceso de la institución",
+              "fieldType": "password",
+              "requiredField": true,
+              "placeholder": "Pídelo a coordinación"
+            },
             {
               "fieldLabel": "Grado",
               "fieldType": "dropdown",
@@ -315,12 +320,33 @@
           "path": "asignar-practica"
         }
       },
-      "webhookId": "64e45540-086c-40b2-8650-7e80e00d2933",
-      "credentials": {
-        "httpBasicAuth": {
-          "id": "TrackBBasicAuth1",
-          "name": "Track B · Instalación docente"
-        }
+      "webhookId": "64e45540-086c-40b2-8650-7e80e00d2933"
+    },
+    {
+      "id": "a1c0a6f1-2f7a-4e62-8d3e-6b3a1c9f7d02",
+      "name": "Formulario · código válido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        130,
+        600
+      ],
+      "parameters": {
+        "jsCode": "if ($json['Código de acceso de la institución'] !== __INSTALACION_PASSWORD__) throw new Error('CODIGO_INVALIDO');\nreturn [$input.item];\n"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "d4e8f1a3-6c2b-4a9d-8e7f-1b5c9a3d6e04",
+      "name": "Formulario · código inválido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        130,
+        780
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { html: '<p>Código de acceso incorrecto. Pídelo a coordinación e inténtalo de nuevo.</p>' } }];\n"
       }
     },
     {
@@ -477,7 +503,36 @@
       "main": [
         [
           {
+            "node": "Formulario · código válido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formulario · código válido": {
+      "main": [
+        [
+          {
             "node": "Formulario · normalizar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Formulario · código inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formulario · código inválido": {
+      "main": [
+        [
+          {
+            "node": "Formulario · fin",
             "type": "main",
             "index": 0
           }

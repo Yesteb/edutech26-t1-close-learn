@@ -36,6 +36,14 @@ Ninguna de las cinco estaba descrita byte a byte en `CONTRACTS.md`; todas salier
 - **T-06 con Ollama real**: no hay un servidor Ollama en este entorno (mismo hallazgo que `docs/julio/A5.md`). `salud` reporta correctamente `ollama:"caido", semaforo:"amarillo"` en vez de fingir verde.
 - **Tailscale / red del aula (T-09)**, **celulares físicos (T-11)**, **edición en vivo del editor de n8n (§3.5 de la guía)**: requieren hardware/red que este entorno de desarrollo no tiene. Todo lo demás de §§2–4 de `INTEGRATION_GUIDE.md` que no depende de esos tres elementos sí se ejecutó y pasó.
 
+## Usabilidad del formulario docente (W1): PIN en vez de Basic Auth
+
+El diálogo nativo de Basic Auth del navegador (usuario/contraseña genérico del sistema operativo) es confuso para una docente que no es programadora. Se cambió `n8n/w1-asignar.json`: el Form Trigger ya no usa `authentication: basicAuth`; en su lugar, el primer campo del formulario es "Código de acceso de la institución" (tipo `password`, enmascarado), validado dentro del propio flujo por un nodo Code con `onError: continueErrorOutput` (mismo patrón que ya usaba este workflow para el caso "PG caído"): si el código no coincide, lanza un error controlado que se enruta a una pantalla con el mensaje "Código de acceso incorrecto"; si coincide, continúa a la creación de la clase. `tools/track-b.mjs` inyecta el valor real de `INSTALACION_PASSWORD` (del `.env`) al ensamblar (`__INSTALACION_PASSWORD__`), igual que ya hacía con la URL del webhook o el origen de Ollama. **Los endpoints JSON de instalación (`POST /clases`, usado por integraciones programáticas) conservan Basic Auth sin cambios** — solo se tocó la experiencia de la docente en el formulario.
+
+Hallazgo real durante la implementación (no obvio): el Form Trigger de n8n NO usa la etiqueta del campo como clave de envío — usa posiciones `field-0`, `field-1`, … según el orden declarado, y el servidor las remapea a la etiqueta solo al construir el `$json` de salida. Probar el envío a mano con la etiqueta como clave (en vez de `field-N`) hace que todos los campos lleguen `null`, un error fácil de confundir con un fallo de la validación del código.
+
+Verificado tras el cambio: 69/69 SQL, 34/36 E2E (mismas 2 fallas honestas por falta de Ollama real), 72/72 en A — sin regresiones.
+
 ## Artefactos generados localmente (no versionados)
 
 - `.env` (creado a partir de `.env.example`, con secretos aleatorios; ignorado por git).
