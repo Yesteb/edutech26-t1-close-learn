@@ -1,51 +1,163 @@
 # Cierre que Enseña
 
-## B1 · Arranque local de Esteban
+**Track 1 · Problemáticas de la educación · Hackathon EduTech Eight Academy by n8n · Quito, 27–28 nov 2026**
 
-Requisitos de ensayo: Docker con Compose v2 y Node.js 24. Las imágenes fijadas son PostgreSQL `16.14-bookworm`, n8n `2.25.7` y Node `24.16.0-bookworm-slim` para el doble HTTP de Ollama.
+Práctica con pistas para el estudiante, diagnóstico de errores para la docente y refuerzo comprobado en clase. Todo corre en local con n8n, Postgres y Ollama (Qwen3 4B).
 
-Copia `.env.example` a `.env`. Sustituye los marcadores por valores locales aleatorios y usa la misma contraseña en `POSTGRES_PASSWORD` y `DATABASE_URL`, codificada para URL cuando corresponda. Conserva la clave `N8N_ENCRYPTION_KEY` entre reinicios y configura `INSTALACION_USUARIO` y `INSTALACION_PASSWORD` para la credencial Basic Auth docente. Para un ensayo en esta máquina, usa `N8N_WEBHOOK_BASE_URL=http://localhost:5678/webhook`.
+> **Todos los datos de este repositorio son sintéticos.** El roster viene del dataset ficticio oficial del evento (CC0) y los intentos de práctica los genera el equipo. No hay datos de personas reales.
 
-```powershell
-node tools/track-b.mjs prepare --profile mock
-node tools/track-b.mjs bootstrap --profile mock
-node tools/track-b.mjs test --profile mock
+---
+
+## 1. Problema
+
+Cuando un estudiante practica matemáticas o lectura en casa y se equivoca, nadie revisa su trabajo en ese momento. Se entera después, con la nota, y no sabe en qué paso del ejercicio falló o qué parte del texto no comprendió, así que el error se repite y se acumula. En cursos grandes, el docente no alcanza a revisar cada desarrollo, y muchas familias no pueden ayudar.
+
+Esto ocurre en un país donde, según **PISA 2025 (OCDE/INEVAL)**, 8 de cada 10 jóvenes de 15 años no alcanzan el nivel mínimo en Matemática y 6 de cada 10 no lo alcanzan en Lectura. Las dificultades ya son visibles en primaria: en **ERCE 2019**, solo el 22,9 % de los estudiantes de 7.º EGB alcanzó el mínimo en Matemática.
+
+### Evidencia de campo (entrevistas desidentificadas)
+
+| Código | Perfil | Hallazgo clave |
+| --- | --- | --- |
+| ENT-EST-01 | Estudiante de 3.º BGU, institución pública | La retroalimentación del profesor "como no entiendo el tema no me sirve de mucho". Ante un problema sin fórmula, "la doy por perdida". Usa ChatGPT para obtener respuestas y en ciencias exactas no puede resolver uno parecido sin él. **No usaría una app que nunca le dé la respuesta.** |
+| ENT-DOC-01 | Docente de Lengua y Literatura, instituciones fiscales | Quienes no entienden "repiten lo que leyeron sin inferir". Evalúa con preguntas literales e inferenciales y hace diagnósticos sin nota "para que pierdan el miedo a equivocarse". Adapta para necesidades específicas con menos preguntas y más tiempo. La IA, "como ayuda, no como algo que lo solucione todo". |
+
+**Cambios de diseño que salieron de las entrevistas:** solución del paso solo después de 3 pistas, seguida de un ejercicio gemelo; lectura con preguntas literales e inferenciales; práctica sin nota; adaptaciones para necesidades específicas; progreso e insignias sin ranking.
+
+## 2. Usuarios y momento de uso
+
+- **Estudiante (usuario principal):** practica desde el celular o la computadora y recibe pistas en lugar de respuestas.
+- **Docente de Matemática o Lengua:** ve el diagnóstico del curso, aprueba un refuerzo y abre un cierre de 10 minutos en clase.
+- **Momentos:** (1) cuando el estudiante se equivoca al practicar; (2) la docente antes de la siguiente clase; (3) los últimos 10 minutos de la clase.
+
+## 3. Solución
+
+1. **Práctica paso a paso con pistas (forma A).** Cada ejercicio se resuelve en 3 pasos. Al equivocarse, el estudiante recibe hasta 3 pistas escalonadas, escritas y aprobadas antes. Después de la tercera puede ver la solución del paso (con 8 s mínimos por pista) y luego debe resolver un ejercicio gemelo sin ayuda.
+2. **Diagnóstico por reglas.** El sistema detecta el concepto erróneo (por ejemplo, ½ + ⅓ = 2/5, sumar numeradores y denominadores) y marca el patrón solo si aparece en al menos 2 de 3 ejercicios.
+3. **Refuerzo comprobado.** Una regla elige una actividad de un catálogo con evidencia publicada (guía IES de fracciones, enseñanza recíproca, Teaching at the Right Level). Qwen la **adapta** al error, los minutos y los materiales; la docente la edita y aprueba.
+4. **Cierre de 10 minutos (forma B, sin pistas).** El panel compara antes y después solo a los estudiantes que hicieron ambas formas.
+
+**Destrezas (Currículo Priorizado EGB Media 2025):**
+- M.3.1.39 · "Calcular sumas y restas con fracciones obteniendo el denominador común" (núcleo de la demo)
+- LL.3.3.2 · inferencias, y LL.3.3.3 · tema e ideas principales (lectura, mismo motor)
+
+**Qué replicamos:** pistas paso a paso y revisión docente de la IA de la Student Learning Space (SLS) de Singapur, y la práctica con pistas de ASSISTments, evaluada en un ensayo aleatorizado con 2 850 estudiantes (g = 0,18).
+
+## 4. Arquitectura
+
+![Arquitectura](docs/arquitectura.png)
+
+```
+Estudiante (celular/PC) ─┐
+                         ├──► PC 1: n8n :5678 ──SQL──► Postgres 16
+Docente (navegador) ─────┘          │
+                                    └── solo W4 ──► PC 2: Ollama :11434 (qwen3 4B)
 ```
 
-El perfil mock usa el banco sintético versionado y resuelve `ollama-mock:11434` mediante Compose. La prueba verifica el banco vigente en PostgreSQL, los escenarios SQL y de concurrencia, `GET /webhook/salud`, la Basic Auth de `POST /clases`, las respuestas del doble de Ollama y el E2E completo por webhooks de producción.
+- **PC 1:** n8n + Postgres. Sirve la práctica, el panel y las pantallas (HTML por webhooks).
+- **PC 2 (dedicada):** Ollama con Qwen3 4B. Solo la usa W4 para adaptar el refuerzo.
+- **El estudiante nunca recibe texto generado en vivo por la IA:** pistas y retroalimentación salen del banco aprobado.
+- Si la PC 2 se apaga, la práctica y el panel siguen funcionando y el refuerzo usa la plantilla de respaldo, marcada como tal.
 
-PostgreSQL y n8n persisten en volúmenes distintos. Repetir `bootstrap` aplica únicamente migraciones pendientes, reutiliza la versión del banco y vuelve a publicar los siete workflows. PostgreSQL y Ollama mock quedan en la red de Compose. Por defecto n8n escucha solo en `127.0.0.1`; para un ensayo autorizado en LAN, ajusta `TRACK_B_BIND_ADDRESS` a la IP local y usa esa IP en `N8N_WEBHOOK_BASE_URL`. Si `5678` está ocupado, cambia `TRACK_B_HOST_PORT` y el puerto en `N8N_WEBHOOK_BASE_URL` para conexión directa.
+### Workflows (`n8n/`)
 
-## Workflows n8n de B
+| Workflow | Qué hace | ¿IA? |
+| --- | --- | --- |
+| W1 | Registrar la clase y asignar la práctica (Form Trigger) | No |
+| W2 | Práctica paso a paso: califica, detecta el concepto erróneo, entrega la pista, registra el intento | No |
+| W3 | Panel de la docente: patrón, paso donde más fallan, efecto de las pistas, comparación antes/después | No |
+| W4 | Refuerzo: elige la actividad del catálogo, Qwen la adapta (JSON con esquema), aprobación docente (Wait) | Sí |
+| W5 | Cierre de 10 minutos con la forma B | No |
+| W6 | Errores y semáforo de salud de la PC 2 y Postgres | No |
+| SW-LLM | Llamada a Ollama con validación, 2 reintentos y fallback | Sí |
 
-`n8n/` contiene las fuentes de los siete workflows para n8n 2.25.7: `w1-asignar`, `w2-practica`, `w3-panel`, `w4-refuerzo`, `w5-cierre`, `w6-salud` y `sw-llm`. Se generan con `node tools/generar-workflows.mjs`. `prepare` las ensambla: sustituye la URL base, el origen de Ollama del perfil y el modelo, e incrusta `motor.js`, `vistas.js` y `p1.js` del paquete en los nodos Code (CONTRACTS §3). Si queda un marcador sin sustituir, falla. `bootstrap` importa y publica los siete. En perfil `real`, `prepare` además archiva los workflows ensamblados y `version.json` en `n8n/exportados/`.
+## 5. Cómo correrlo
 
-- **Rutas:** son las de CONTRACTS §4 bajo `/webhook`, más el formulario `/form/asignar-practica` (Basic Auth de instalación).
-- **Cada webhook hace una sola llamada SQL,** `app.api_web`, que autoriza (token docente o sesión) y ejecuta en la misma transacción. Devuelve `{ok,status,cuerpo}` con los códigos del contrato. Si PostgreSQL está caído, responde 503 `PG_ERROR`.
-- **W4 → SW-LLM:** hasta 3 llamadas, con la corrección añadida al mensaje del usuario. Presupuesto de 55 s para toda la inferencia. Ante fallo de red, timeout o modelo ausente, usa la plantilla. El Wait se reanuda con Basic Auth desde `/aprobar` después de persistir la aprobación.
-- **W6:** `/salud`, sondas cada 2 min, Error Trigger de los demás workflows y registro fuera de PG en el volumen `n8n_pendientes`, que se reconcilia sin duplicados.
+**Requisitos:** dos PC en la misma red (o una sola con suficiente memoria), Docker y Docker Compose en la PC 1, Ollama en la PC 2.
 
-`node tools/track-b.mjs test --profile mock` incluye el E2E por webhooks (`tools/tests/e2e-webhooks.mjs`); también se puede correr por separado con `e2e --profile mock`. `health --profile real` consulta `/salud` en la URL pública.
-
-## Base de datos de B
-
-`bootstrap` aplica en una sola transacción `data/init.sql`, las migraciones pendientes de `data/migrations/` (001 arranque, 002 modelo relacional §8.1, 003 importador normalizado del banco, 004 operaciones del contrato §7), el banco verificado y la `SAL` de `.env`. El banco y la sal viajan como datos de `COPY`, nunca concatenados en SQL. Si algo falla, no queda ningún cambio.
-
-Para preparar una BD PostgreSQL 16 que ya existe fuera del Compose (por ejemplo la de una máquina virtual), primero `prepare` y después:
-
-```powershell
-node tools/track-b.mjs migrate --profile mock --database-url "postgresql://USUARIO:CLAVE@127.0.0.1:PUERTO/BASE"
-node tools/track-b.mjs test-db --profile mock --database-url "postgresql://USUARIO:CLAVE@127.0.0.1:PUERTO/BASE"
+**PC 2 (IA):**
+```bash
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+# Exponer Ollama a la red local (por defecto solo escucha en 127.0.0.1)
+OLLAMA_HOST=0.0.0.0:11434 ollama serve
 ```
+En el firewall, permitir el puerto 11434 **solo desde la IP de la PC 1**. No abrirlo al router ni a un túnel.
 
-Por defecto usa un contenedor efímero `postgres:16.14-bookworm` y traduce `127.0.0.1` a `host.docker.internal`. Con `--psql local` usa el `psql` instalado. `test-db` ejecuta `tools/tests/db/escenarios.sql` dentro de una transacción que se revierte (§8.3: 10/19, 10/20, 11/20 y 22/54 → 39/54 con +31,5 pp; pistas a 8 s; gemelo; idempotencia; 409/410/422; FK y UNIQUE). Luego corre `concurrencia.sh` con dos conexiones reales, que crea y borra su propia clase.
+**PC 1 (n8n + Postgres):**
+```bash
+git clone <URL_DEL_REPO> && cd cierre-que-ensena
+cp .env.example .env          # completar OLLAMA_URL=http://<IP_PC2>:11434, POSTGRES_*, SAL, WEBHOOK_URL
+docker compose up -d          # Postgres carga data/init.sql
+curl http://<IP_PC2>:11434/api/tags   # debe listar el modelo
+```
+1. Abrir `http://localhost:5678`, importar `n8n/*.json` y crear las credenciales de Postgres y Ollama (Base URL = `OLLAMA_URL`).
+2. Activar W1–W6.
+3. Abrir el formulario de W1, registrar la clase **8vo EGB B**, importar el roster de `data/dataset-ficticio-colegio/estudiantes.csv` y cargar `data/intentos_demo_8B.csv`.
+4. Abrir el panel: debe mostrar **10/19 estudiantes con el patrón**.
 
-Interfaz para n8n: `SELECT app.<operacion>($1::jsonb) AS resultado` con el parámetro enlazado (en el nodo Postgres, `queryReplacement` como array: `={{ [JSON.stringify($json.entrada)] }}`). Operaciones: `crear_clase`, `autorizar_docente`, `adaptar`, `leer_codigo`, `abrir_sesion`, `resolver_sesion`, `leer_estado`, `leer_paso`, `registrar_intento`, `leer_papel`, `capturar_hoja`, `leer_panel`, `leer_intentos`, `contexto_refuerzo`, `guardar_borrador`, `registrar_espera`, `leer_actividad`, `aprobar`, `pendientes_reanudar`, `marcar_reanudada`, `abrir_cierre`, `leer_proyeccion`, `barrer_cierres`, `log_llm`, `log_error` y `registrar_salud`.
+## 6. Datos (`data/`)
 
-- **Errores de dominio:** salen con SQLSTATE `CQ<status>`. Por ejemplo, `CQ409` con mensaje `REVISION_OBSOLETA` se traduce a HTTP 409 con `{"error":{"codigo":"REVISION_OBSOLETA",…}}`.
-- **Códigos HTTP variables:** `abrir_cierre` incluye `_http` (201 la primera vez, 200 al recuperar), que n8n retira antes de responder.
-- **Tokens:** `crear_clase` y `abrir_sesion` devuelven el token en claro una sola vez; en la BD solo queda su SHA-256.
+| Archivo | Origen | Uso |
+| --- | --- | --- |
+| `dataset-ficticio-colegio/estudiantes.csv`, `docentes.csv`, `horarios.csv` | Dataset ficticio oficial del evento (CC0) | Roster de 8vo EGB B (EST-021 a EST-040), DOC-02 (Matemática), DOC-04 (Lengua), bloques de clase |
+| `intentos_demo_8B.csv` | Generado por el equipo | Intentos de práctica y cierre de la demo |
+| `init.sql` | Equipo | Tablas, ítems, pasos, pistas, conceptos erróneos y catálogo de actividades |
 
-## Perfil real
+No se usan `notas.csv`, `asistencia.csv` ni `pensiones.csv`. La columna `necesidad_educativa` (sintética) solo activa adaptaciones.
 
-Con el paquete ABI v1 de Julio en `src/dist/v1/`, configura `OLLAMA_BASE_URL` para el servicio real y ejecuta los mismos comandos con `--profile real`. `prepare` exige un paquete real y verifica los cuatro SHA-256 antes de ensamblar. `bootstrap` utiliza la copia instalada en `.track-b/real/`, de modo que puede reiniciarse sin acceso al directorio fuente de Julio. Cada perfil usa sus propios volúmenes. Si ejecutas ambos simultáneamente, asigna a cada uno un puerto local distinto.
+### Resultados esperados (prueban que el software calcula bien; **no son un resultado educativo**)
+
+| Caso | Resultado en el panel |
+| --- | --- |
+| Antes del último registro | 10/19 con el patrón (52,6 %) |
+| EST-024 completa la forma A sin el error | 10/20 (50,0 %) |
+| EST-024 responde 2/5 y 2/6 | 11/20 (55,0 %) y recibe una pista, no la solución |
+| Cierre | 18 pares; 22/54 antes (40,7 %) → 39/54 después (72,2 %): +31,5 pp; 2 fuera de la comparación |
+
+## 7. Demo (3 minutos)
+
+| Tiempo | Qué se muestra |
+| --- | --- |
+| 0:00–0:25 | El problema, PISA 2025 y el hallazgo de la entrevista al estudiante |
+| 0:25–0:55 | EST-024 escribe 2/5, recibe una pista y el panel se recalcula |
+| 0:55–1:25 | La ejecución en n8n y la actividad adaptada por Qwen en la PC 2, con su fuente |
+| 1:25–1:55 | La docente aprueba el refuerzo (dos tiras de papel) |
+| 1:55–2:30 | Cierre ficticio con la forma B y comparación de 18 pares |
+| 2:30–2:55 | Repositorio, costo del piloto y siguiente paso |
+
+## 8. Privacidad y uso de IA
+
+- Sin nombres: en la demo se usan códigos ficticios EST-###; en un piloto, un hash del número de lista.
+- Ningún dato sale a una API externa; a Ollama solo llega contexto agregado, sin datos individuales.
+- La IA no califica, no habla con el estudiante ni decide: la docente aprueba cada actividad.
+- La práctica no cuenta para la nota.
+- Un piloto real requiere la autorización de los representantes (LOPDP Ecuador, datos de menores).
+- Detalle del uso de IA en el desarrollo: ver `AI_USAGE.md`.
+
+## 9. Viabilidad
+
+Piloto de 4 sesiones con un paralelo de 30 estudiantes y una PC existente: **USD 31,43** estimados (impresión USD 7,20 + energía USD 0,23 + 3 h de soporte USD 24,00). Costo de licencias de IA: USD 0.
+
+**Estado:** piloto propuesto, no acordado. El siguiente paso es una carta de interés de una escuela pública para probar la destreza M.3.1.39.
+
+## 10. Limitaciones
+
+- Las cifras de la demo son sintéticas; el impacto educativo no se ha medido.
+- "Funciona sin internet" aplica a la clase en red local. La práctica desde casa necesita internet y publicar el webhook de práctica con un túnel; es parte del piloto.
+- Lectura comparte el motor, pero la demo se centra en Matemática.
+- Ninguna entrevista terminó todavía con un compromiso concreto de uso.
+
+## 11. Documentación
+
+- `docs/SDD.md`: diseño completo (requisitos, workflows, datos, prompts, pruebas, rúbrica)
+- `docs/entrevistas.md`: entrevistas desidentificadas
+- `docs/pitch.pdf`: presentación
+
+## 12. Equipo
+
+| Integrante | Rol |
+| --- | --- |
+| _completar_ | _completar_ |
+
+## Licencia
+
+Ver `LICENSE`. El dataset del evento es CC0.
