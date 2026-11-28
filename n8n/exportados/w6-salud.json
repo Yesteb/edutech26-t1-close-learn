@@ -74,7 +74,7 @@
         0
       ],
       "parameters": {
-        "url": "http://127.0.0.1:11434/api/tags",
+        "url": "http://host.docker.internal:11434/api/tags",
         "options": {
           "timeout": 2000,
           "response": {

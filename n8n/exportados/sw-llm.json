@@ -52,7 +52,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:11434/api/chat",
+        "url": "http://host.docker.internal:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.peticion) }}",
