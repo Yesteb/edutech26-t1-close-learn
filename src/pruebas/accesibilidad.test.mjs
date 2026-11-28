@@ -38,8 +38,13 @@ test('RNF-06/T-12: el cliente de práctica declara alto contraste, letra grande 
 });
 
 test('T-12: en las tres preguntas de cada ítem de lectura, la segunda y tercera pista resaltan un párrafo', () => {
-  const pasosLectura = banco.banco.pasos.filter((p) => p.item_id.startsWith('LEC'));
-  assert.ok(pasosLectura.length > 0, 'debe existir al menos un paso de lectura');
+  // Solo los ítems ORIGINALES de forma A reciben pista (CONTRACTS.md §5.1/§5.2): la forma B
+  // nunca da ayuda y los gemelos "carecen de peso diagnóstico" (sin pistas tampoco).
+  const idsOriginalesA = new Set(banco.banco.items
+    .filter((i) => i.item_id.startsWith('LEC') && i.forma === 'A' && i.gemelo_de === null)
+    .map((i) => i.item_id));
+  const pasosLectura = banco.banco.pasos.filter((p) => idsOriginalesA.has(p.item_id));
+  assert.ok(pasosLectura.length > 0, 'debe existir al menos un paso de lectura original de forma A');
   for (const paso of pasosLectura) {
     const pistas = banco.pistasDe(paso.paso_id);
     assert.equal(pistas.length, 3, `${paso.paso_id} debe tener 3 niveles de pista`);

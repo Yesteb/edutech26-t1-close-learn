@@ -131,11 +131,12 @@ test('resolver el gemelo conserva "con_solucion" para el ítem original en el pa
   r = await accion(r.estado, 'ver_solucion');
   assert.equal(r.estado.fase, 'gemelo');
   const gemeloId = r.estado.actual.item_id;
-  assert.ok(gemeloId.startsWith('G-A1'), gemeloId);
-  assert.equal(r.estado.actual.paso.paso_id, 'G-A1-P1', 'el gemelo repite el paso exacto donde se agotaron las pistas, con otros números');
+  assert.equal(gemeloId, 'A1-G', 'convención de ID de gemelo: "<original>-G" (confirmado contra tools/tests/db/escenarios.sql de Esteban)');
+  assert.equal(r.estado.actual.paso.paso_id, 'A1-G-P1', 'el gemelo repite el paso exacto donde se agotaron las pistas, con otros números');
   // CONTRACTS.md §5.2: "Tras resolverlo se retoma el siguiente paso ORIGINAL" — el gemelo
-  // reexamina solo ese paso (vector de B2: P1 pide '10'), no reinicia el ítem completo.
-  r = await accion(r.estado, 'responder', { respuesta: '10', razon: 'R-MULT' });
+  // reexamina solo ese paso, con su propio vector (A1-G-P1 pide '12'; CONTRACTS/fixture de
+  // Esteban en tools/tests/e2e-webhooks.mjs), no reinicia el ítem completo.
+  r = await accion(r.estado, 'responder', { respuesta: '12', razon: 'R-MULT' });
   assert.equal(r.correcta, true);
   assert.equal(r.estado.actual?.paso.paso_id, 'A1-P2', 'tras el gemelo se retoma A1-P2, el siguiente paso del ítem original');
   assert.equal(r.estado.fase, 'paso');

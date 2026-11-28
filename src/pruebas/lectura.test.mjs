@@ -109,12 +109,13 @@ test('la segunda pista de lectura resalta el párrafo pertinente y la tercera pr
   advance(8_000);
   const segunda = status(await action(request, auth, estado, 'otra_pista'), 200).estado;
   assert.equal(segunda.pista.nivel, 2);
-  assert.equal(segunda.pista.parrafo_ref, 0);
+  // parrafo_ref es 1-based (CONTRACTS/BD de Esteban: CHECK parrafo_ref > 0); 1 = primer párrafo.
+  assert.equal(segunda.pista.parrafo_ref, 1);
   assert.match(segunda.pista.texto, /párrafo/);
   advance(8_000);
   const tercera = status(await action(request, auth, segunda, 'otra_pista'), 200).estado;
   assert.equal(tercera.pista.nivel, 3);
-  assert.equal(tercera.pista.parrafo_ref, 0);
+  assert.equal(tercera.pista.parrafo_ref, 1);
   assert.match(tercera.pista.texto, /palabra/);
 });
 
