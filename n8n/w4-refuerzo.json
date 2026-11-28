@@ -1,0 +1,999 @@
+{
+  "id": "TrackBW4Refuerzo1",
+  "name": "W4 · Refuerzo",
+  "nodes": [
+    {
+      "id": "93bc667a-6407-4bbc-8a4a-3faeee7d1bb5",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1560,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.cuerpo }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "={{ $json.tipo }}"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Referrer-Policy",
+                "value": "no-referrer"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bacee956-db30-4403-83b6-cde545c5f22b",
+      "name": "PG caído",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nreturn [{ json: fallo(503, 'PG_ERROR', 'La base de datos no está disponible.', true) }];\n"
+      }
+    },
+    {
+      "id": "6fbbafda-03c7-49b7-89a8-e7b28afedbde",
+      "name": "POST /refuerzo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": ":clase_id__refuerzo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "refuerzo"
+    },
+    {
+      "id": "3731b10f-557b-4e49-8ade-388fa8bf23b3",
+      "name": "Contexto agregado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        520,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'contexto_refuerzo', rol: 'docente', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: { clase_id: Object.values($json.params || {})[0], accion: ($json.body ?? {}).accion } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "842d7471-843d-4aa4-8fc9-26a43e212025",
+      "name": "Elegir del catálogo y preparar P1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n/*__PAQUETE_P1__*/\nconst w = nw($('POST /refuerzo').first().json);\nconst b = cuerpo(w) || {};\nconst r = $json.resultado;\nif (!r || !r.ok) return [{ json: { modo: 'error', ...desdeApi(r) } }];\nif (!['proponer', 'regenerar', 'usar_base'].includes(b.accion)) return [{ json: { modo: 'error', ...fallo(422, 'CAMPO_INVALIDO', 'accion: proponer, regenerar o usar_base.') } }];\nconst { contexto, base } = r.cuerpo;\nif (b.accion === 'usar_base') return [{ json: { modo: 'plantilla', contexto, base } }];\nconst p1 = construirP1(contexto, base);\nreturn [{ json: { modo: 'ia', contexto, base, system: p1.system, user: p1.user, schema: p1.schema, t0: Date.now() } }];\n"
+      }
+    },
+    {
+      "id": "e2f661af-474a-4831-8c01-58a511c02c8d",
+      "name": "¿Error de contexto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b0d98284-e063-446c-846a-3f2aafdd6812",
+              "leftValue": "={{ $json.modo === 'error' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4e798282-8891-4555-8f70-84a220c47e7d",
+      "name": "¿Usar IA?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "582e62d7-51ff-47c1-84d0-a0bbb281258d",
+              "leftValue": "={{ $json.modo === 'ia' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "820724e8-eb37-48ab-83ce-e18a32f5bc90",
+      "name": "SW-LLM",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1300,
+        400
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "TrackBSwLlm00001",
+          "mode": "id"
+        },
+        "mode": "once",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "17484ada-9d3a-476b-8642-3cc444b2ae1a",
+      "name": "Elegir contenido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nconst w = nw($('POST /refuerzo').first().json);\nconst prep = $('Elegir del catálogo y preparar P1').first().json;\nconst llm = prep.modo === 'ia' ? $json : null;\nconst { contexto, base } = prep;\nlet contenido; let origen; let motivo;\nif (llm && llm.ok === true && llm.data) { contenido = llm.data; origen = 'ia'; motivo = null; }\nelse {\n  // Plantilla de respaldo: la actividad del catálogo sin adaptar, con sus minutos y materiales.\n  contenido = { titulo: String(base.nombre).slice(0, 60), objetivo: base.objetivo, materiales: base.materiales,\n    pasos: base.pasos, minutos: base.minutos, pregunta_cierre: base.pregunta_cierre };\n  origen = 'plantilla'; motivo = llm ? (llm.codigo || 'SW_LLM_FALLO') : 'usar_base';\n}\nreturn [{ json: api('guardar_borrador', 'docente', tokenDocente(w), { clave: clave(w), clase_id: w.params.clase_id,\n  cat_id: base.cat_id, ce_id: contexto.ce_id, origen, contenido, motivo }) }];\n"
+      }
+    },
+    {
+      "id": "63f16b8b-770c-4288-80ef-9d8464f7d840",
+      "name": "Guardar borrador",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1300,
+        600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "7a7da128-7d68-4f0e-84b1-db55d12e09e1",
+      "name": "Borrador · salida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nreturn [{ json: desdeApi($json.resultado, (a, status) => json(status, { actividad_id: a.actividad_id,\n  revision_url: BASE + '/revision/' + a.actividad_id + '?token=' + tokenDocente(nw($('POST /refuerzo').first().json)),\n  origen: a.origen, estado: a.estado })) }];\n"
+      }
+    },
+    {
+      "id": "690f2490-5c37-4feb-8af9-60ba5b71af40",
+      "name": "Responder borrador",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1560,
+        600
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.cuerpo }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "={{ $json.tipo }}"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Referrer-Policy",
+                "value": "no-referrer"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "60a7537d-adf8-4a7e-80af-4adb3726b5ed",
+      "name": "Preparar espera",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        800
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nconst r = $('Guardar borrador').first().json.resultado;\nif (!r || !r.ok || r.cuerpo.estado !== 'borrador') return [];\nreturn [{ json: api('registrar_espera', 'docente', tokenDocente(nw($('POST /refuerzo').first().json)),\n  { actividad_id: r.cuerpo.actividad_id, resume_url: $execution.resumeUrl }) }];\n"
+      }
+    },
+    {
+      "id": "ae815940-69e4-481a-8f1f-6473173ca7eb",
+      "name": "Registrar espera",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "bda9675c-2dfe-426b-84ff-cbbbdd9631bc",
+      "name": "Esperar aprobación",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        800
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "incomingAuthentication": "basicAuth",
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 24,
+        "resumeUnit": "hours",
+        "options": {}
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "TrackBBasicAuth1",
+          "name": "Track B · Instalación docente"
+        }
+      },
+      "webhookId": "ca1df68a-268d-4642-8af9-ca2b13979732"
+    },
+    {
+      "id": "8e7e8436-69f1-41ec-8eba-915ddca11d46",
+      "name": "Tras aprobar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        800
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nconst r = $('Guardar borrador').first().json.resultado;\nreturn [{ json: api('marcar_reanudada', 'sistema', null, { actividad_id: r.cuerpo.actividad_id }) }];\n"
+      }
+    },
+    {
+      "id": "8d5f8ccc-1f3f-45d1-8771-9e7e3c0bff2e",
+      "name": "Marcar reanudada",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2600,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "47e5d92a-e4c1-4b22-841c-24426f9fcabe",
+      "name": "GET /revision",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1000
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": ":actividad_id__revision",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "revision"
+    },
+    {
+      "id": "ee66a580-e5c8-458d-8916-0df698240913",
+      "name": "GET /revision · SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        1000
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'leer_actividad', rol: 'docente', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: { actividad_id: Object.values($json.params || {})[0] } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "0cfc7aea-4c73-48b8-81c6-7b936b8dfc63",
+      "name": "GET /revision · salida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        1000
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n/*__PAQUETE_VISTAS__*/\nconst w = nw($('GET /revision').first().json);\nconst r = $json.resultado;\nif (!r || !r.ok) return [{ json: quiereHtml(w) && r ? errorHtml(r) : desdeApi(r) }];\nreturn [{ json: quiereHtml(w) ? { status: 200, tipo: HTML_T, cuerpo: render('revision', { ...r.cuerpo, token: tokenDocente(w) }, BASE) } : json(200, r.cuerpo) }];\n"
+      }
+    },
+    {
+      "id": "8c8d0142-ddbe-473f-8775-c01fbe2a2ec1",
+      "name": "POST /aprobar",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": ":actividad_id__aprobar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "aprobar"
+    },
+    {
+      "id": "f005ac14-fde6-4b60-83dc-c7072889438e",
+      "name": "POST /aprobar · SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        1200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'aprobar', rol: 'docente', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: { actividad_id: Object.values($json.params || {})[0], version: ($json.body ?? {}).version, contenido: ($json.body ?? {}).contenido, clave: ($json.headers['idempotency-key'] || null) } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "5b09a12a-fc01-48d1-8b6e-ab1c5c995201",
+      "name": "Responder aprobación",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        1200
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ JSON.stringify($json.resultado.cuerpo) }}",
+        "options": {
+          "responseCode": "={{ $json.resultado.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Referrer-Policy",
+                "value": "no-referrer"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "4d6f9066-c724-4f61-8e26-d360628aa6ce",
+      "name": "¿Hay espera?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        1400
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nconst r = $('POST /aprobar · SQL').first().json.resultado;\nif (!r || !r.ok) return [];\nreturn [{ json: api('pendientes_reanudar', 'sistema', null, {}) }];\n"
+      }
+    },
+    {
+      "id": "389496f3-9859-42fe-81c8-d846748582e0",
+      "name": "Leer espera",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1560,
+        1400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "85413d4d-1980-4225-8f30-2cf298954e28",
+      "name": "URL interna de reanudación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        1400
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nconst id = nw($('POST /aprobar').first().json).params.actividad_id;\nconst r = $json.resultado;\nconst e = r && r.ok ? r.cuerpo.pendientes.find((x) => x.actividad_id === id) : null;\nif (!e || !e.resume_url) return [];\nreturn [{ json: { url: aInterno(e.resume_url), actividad_id: id } }];\n"
+      }
+    },
+    {
+      "id": "515e3854-4dd7-4326-8141-3299143328f1",
+      "name": "Reanudar Wait",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        1400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"aprobada\":true}",
+        "options": {
+          "timeout": 5000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "TrackBBasicAuth1",
+          "name": "Track B · Instalación docente"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c02d9517-27b4-4cb3-88a9-39e537f953c5",
+      "name": "¿Ejecución perdida?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        1400
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\n// Si la ejecución en espera ya no existe, se marca para que W6 no reintente sin fin.\nif (![404, 409, 410].includes($json.statusCode)) return [];\nreturn [{ json: api('marcar_reanudada', 'sistema', null, { actividad_id: $('URL interna de reanudación').first().json.actividad_id }) }];\n"
+      }
+    },
+    {
+      "id": "bbc88ee3-d5f5-4c27-875d-b6e694f0eaec",
+      "name": "Marcar perdida",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2600,
+        1400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "PG caído": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /refuerzo": {
+      "main": [
+        [
+          {
+            "node": "Contexto agregado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contexto agregado": {
+      "main": [
+        [
+          {
+            "node": "Elegir del catálogo y preparar P1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir del catálogo y preparar P1": {
+      "main": [
+        [
+          {
+            "node": "¿Error de contexto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Error de contexto?": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Usar IA?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Usar IA?": {
+      "main": [
+        [
+          {
+            "node": "SW-LLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Elegir contenido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SW-LLM": {
+      "main": [
+        [
+          {
+            "node": "Elegir contenido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir contenido": {
+      "main": [
+        [
+          {
+            "node": "Guardar borrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar borrador": {
+      "main": [
+        [
+          {
+            "node": "Borrador · salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrador · salida": {
+      "main": [
+        [
+          {
+            "node": "Responder borrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder borrador": {
+      "main": [
+        [
+          {
+            "node": "Preparar espera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar espera": {
+      "main": [
+        [
+          {
+            "node": "Registrar espera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar espera": {
+      "main": [
+        [
+          {
+            "node": "Esperar aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar aprobación": {
+      "main": [
+        [
+          {
+            "node": "Tras aprobar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tras aprobar": {
+      "main": [
+        [
+          {
+            "node": "Marcar reanudada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /revision": {
+      "main": [
+        [
+          {
+            "node": "GET /revision · SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /revision · SQL": {
+      "main": [
+        [
+          {
+            "node": "GET /revision · salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /revision · salida": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /aprobar": {
+      "main": [
+        [
+          {
+            "node": "POST /aprobar · SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /aprobar · SQL": {
+      "main": [
+        [
+          {
+            "node": "Responder aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder aprobación": {
+      "main": [
+        [
+          {
+            "node": "¿Hay espera?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay espera?": {
+      "main": [
+        [
+          {
+            "node": "Leer espera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer espera": {
+      "main": [
+        [
+          {
+            "node": "URL interna de reanudación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "URL interna de reanudación": {
+      "main": [
+        [
+          {
+            "node": "Reanudar Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reanudar Wait": {
+      "main": [
+        [
+          {
+            "node": "¿Ejecución perdida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ejecución perdida?": {
+      "main": [
+        [
+          {
+            "node": "Marcar perdida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "TrackBSaludW6001"
+  }
+}

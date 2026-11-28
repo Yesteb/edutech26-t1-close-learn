@@ -1,0 +1,827 @@
+{
+  "id": "TrackBW2Practica1",
+  "name": "W2 · Práctica",
+  "nodes": [
+    {
+      "id": "ba8cd563-f97e-45be-8bcc-2f12689bceea",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1300,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.cuerpo }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "={{ $json.tipo }}"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Referrer-Policy",
+                "value": "no-referrer"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "437eaf2b-2fae-459c-810a-17097fb1ba26",
+      "name": "Responder API",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1300,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ JSON.stringify($json.resultado.cuerpo) }}",
+        "options": {
+          "responseCode": "={{ $json.resultado.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Referrer-Policy",
+                "value": "no-referrer"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bdc6c064-9256-4390-81b8-81ae9c7be696",
+      "name": "PG caído",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nreturn [{ json: fallo(503, 'PG_ERROR', 'La base de datos no está disponible.', true) }];\n"
+      }
+    },
+    {
+      "id": "08f3c6b7-ac6b-49db-8884-7311ba07e856",
+      "name": "GET /p",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": ":codigo__p",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "p"
+    },
+    {
+      "id": "97d6249f-3d83-4412-8c41-c15f8b76f617",
+      "name": "GET /p · SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'leer_codigo', rol: 'publico', credencial: null, p: { codigo: Object.values($json.params || {})[0] } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "612816e1-d30c-4634-8d89-f89f9852026a",
+      "name": "GET /p · salida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n/*__PAQUETE_VISTAS__*/\nconst w = nw($('GET /p').first().json);\nconst r = $json.resultado;\nif (!r || !r.ok) return [{ json: quiereHtml(w) && r ? errorHtml(r) : desdeApi(r) }];\nreturn [{ json: quiereHtml(w) ? { status: 200, tipo: HTML_T, cuerpo: render('practica', r.cuerpo, BASE) } : json(200, r.cuerpo) }];\n"
+      }
+    },
+    {
+      "id": "a8ab5d40-7863-48da-8cb3-d6211f08ec7a",
+      "name": "POST /sesion",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sesion",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "58b3706e-e978-462c-8cff-cee1a2592d64"
+    },
+    {
+      "id": "8dbbe856-2827-4293-8f4b-62e69f971741",
+      "name": "POST /sesion · SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'abrir_sesion', rol: 'publico', credencial: null, p: { ...($json.body ?? {}), clave: ($json.headers['idempotency-key'] || null) } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "143b78af-51c2-49a0-8d62-3fb6c8167233",
+      "name": "GET /estado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "estado",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "f1fe7662-fb03-4e27-8d5d-eb4b2ac702c8"
+    },
+    {
+      "id": "9f9b6e28-1e1e-4a2c-81a7-ab4729857baf",
+      "name": "GET /estado · SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'leer_estado', rol: 'alumno', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: {} }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "212a1e7d-f6e0-46bf-8b6c-0a0ff739ea2a",
+      "name": "GET /papel",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        800
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": ":clase_id__papel",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "papel"
+    },
+    {
+      "id": "efdf1274-e009-47bb-8dcb-0a1c9b98b408",
+      "name": "GET /papel · SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        800
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'leer_papel', rol: 'docente', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: Object.assign({ clase_id: Object.values($json.params || {})[0], forma: ($json.query.forma || 'A') }, $json.query.numero_lista !== undefined ? { numero_lista: Number($json.query.numero_lista) } : {}) }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ff325419-8a68-44ba-82f8-7cb184d747e2",
+      "name": "GET /papel · salida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        800
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n/*__PAQUETE_VISTAS__*/\nconst w = nw($('GET /papel').first().json);\nconst r = $json.resultado;\nif (!r || !r.ok) return [{ json: quiereHtml(w) && r ? errorHtml(r) : desdeApi(r) }];\nreturn [{ json: quiereHtml(w) ? { status: 200, tipo: HTML_T, cuerpo: render('papel', { ...r.cuerpo, token: tokenDocente(w) }, BASE) } : json(200, r.cuerpo) }];\n"
+      }
+    },
+    {
+      "id": "885e4ba8-868c-4c41-8d44-07ece914b817",
+      "name": "POST /intento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1000
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intento",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "f4416eb1-0f64-464d-8237-6de148ba1a20"
+    },
+    {
+      "id": "b09aedd3-8267-422a-8278-22d730dc60fa",
+      "name": "Leer paso",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        1000
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'leer_paso', rol: 'alumno', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: { paso_id: ($json.body ?? {}).paso_id, clave: ($json.headers['idempotency-key'] || null), revision: ($json.body ?? {}).revision, accion: ($json.body ?? {}).accion, respuesta: ($json.body ?? {}).respuesta, razon: ($json.body ?? {}).razon } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "e3a086bb-ed9a-4f93-88f0-be200e005752",
+      "name": "Calificar paso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        1000
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n/*__PAQUETE_MOTOR__*/\nconst w = $('POST /intento').first().json;\nconst r = $json.resultado;\nconst b = cuerpo(w);\nif (!r || !r.ok) return [{ json: { registrar: false, ...desdeApi(r) } }];\nif (r.cuerpo.replay) return [{ json: { registrar: false, ...json(200, r.cuerpo.respuesta) } }];\nif (!b || typeof b !== 'object' || Array.isArray(b)) return [{ json: { registrar: false, ...fallo(400, 'JSON_INVALIDO', 'El cuerpo debe ser un objeto JSON.') } }];\nconst p = { clave: clave(w), paso_id: b.paso_id, revision: b.revision, accion: b.accion };\nif (b.accion === 'responder') {\n  if (typeof b.respuesta !== 'string' || typeof b.razon !== 'string') {\n    return [{ json: { registrar: false, ...fallo(422, 'CAMPO_INVALIDO', 'Respuesta y razón son obligatorias.') } }];\n  }\n  let v;\n  try { v = calificar(r.cuerpo.paso, b.respuesta, b.razon); } catch (e) { return [{ json: { registrar: false, ...fallo(422, 'CAMPO_INVALIDO', 'Respuesta no calificable.') } }]; }\n  Object.assign(p, { respuesta: b.respuesta, razon: b.razon, correcta: v.correcta === true, ce_id: v.ce_id ?? null });\n}\nreturn [{ json: { registrar: true, ...api('registrar_intento', 'alumno', bearer(w), p) } }];\n"
+      }
+    },
+    {
+      "id": "dfe0b0ca-fa9f-4772-8060-e2e2d907d839",
+      "name": "¿Registrar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        1000
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "991a9284-8802-45d4-85e8-20747831e27c",
+              "leftValue": "={{ $json.registrar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "686608bb-cbcb-4037-85a9-e066f92d94a1",
+      "name": "Registrar intento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        1200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "7024df06-350d-4cce-85b9-19c6d01982bb",
+      "name": "POST /captura",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1400
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "captura",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "9fab0ddc-242f-48e8-8502-73a32cd5d2a8"
+    },
+    {
+      "id": "8d485f2c-3fad-4420-85bc-fab7d6331913",
+      "name": "Leer hoja",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        1400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'leer_pasos_hoja', rol: 'docente', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: { clase_id: ($json.body ?? {}).clase_id, codigo: ($json.body ?? {}).codigo, numero_lista: ($json.body ?? {}).numero_lista } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "34b9e454-42ba-48ec-8cb0-b9cccb3f6d99",
+      "name": "Calificar hoja",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        1400
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n/*__PAQUETE_MOTOR__*/\nconst w = $('POST /captura').first().json;\nconst r = $json.resultado;\nconst b = cuerpo(w) || {};\nif (!r || !r.ok) return [{ json: { registrar: false, ...desdeApi(r) } }];\nif (!Array.isArray(b.respuestas)) return [{ json: { registrar: false, ...fallo(422, 'CAMPO_INVALIDO', 'respuestas debe ser una lista.') } }];\nconst pasos = new Map(r.cuerpo.pasos.map((p) => [p.paso_id, p]));\nconst filas = b.respuestas.map((f) => {\n  const paso = pasos.get(f && f.paso_id);\n  let v = { correcta: false, ce_id: null };\n  if (paso && typeof f.respuesta === 'string' && typeof f.razon === 'string') { try { v = calificar(paso, f.respuesta, f.razon); } catch (e) { /* la BD rechaza la hoja */ } }\n  return { paso_id: f && f.paso_id, respuesta: f && f.respuesta, razon: f && f.razon, correcta: v.correcta === true, ce_id: v.ce_id ?? null };\n});\nreturn [{ json: { registrar: true, ...api('capturar_hoja', 'docente', tokenDocente(w), {\n  clave: clave(w), clase_id: b.clase_id, codigo: b.codigo, numero_lista: b.numero_lista, origen: 'papel', filas }) } }];\n"
+      }
+    },
+    {
+      "id": "86d9c0e5-269d-4b88-8d3f-176beec64869",
+      "name": "¿Guardar hoja?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        1400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7eb1048c-3d5b-4fb2-84eb-3719cf8ab1c1",
+              "leftValue": "={{ $json.registrar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "09462529-6b18-4071-85f5-26b32a8e561c",
+      "name": "Guardar hoja",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        1600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "connections": {
+    "PG caído": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /p": {
+      "main": [
+        [
+          {
+            "node": "GET /p · SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /p · SQL": {
+      "main": [
+        [
+          {
+            "node": "GET /p · salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /p · salida": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /sesion": {
+      "main": [
+        [
+          {
+            "node": "POST /sesion · SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /sesion · SQL": {
+      "main": [
+        [
+          {
+            "node": "Responder API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /estado": {
+      "main": [
+        [
+          {
+            "node": "GET /estado · SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /estado · SQL": {
+      "main": [
+        [
+          {
+            "node": "Responder API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /papel": {
+      "main": [
+        [
+          {
+            "node": "GET /papel · SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /papel · SQL": {
+      "main": [
+        [
+          {
+            "node": "GET /papel · salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /papel · salida": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /intento": {
+      "main": [
+        [
+          {
+            "node": "Leer paso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer paso": {
+      "main": [
+        [
+          {
+            "node": "Calificar paso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calificar paso": {
+      "main": [
+        [
+          {
+            "node": "¿Registrar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Registrar?": {
+      "main": [
+        [
+          {
+            "node": "Registrar intento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar intento": {
+      "main": [
+        [
+          {
+            "node": "Responder API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /captura": {
+      "main": [
+        [
+          {
+            "node": "Leer hoja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer hoja": {
+      "main": [
+        [
+          {
+            "node": "Calificar hoja",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calificar hoja": {
+      "main": [
+        [
+          {
+            "node": "¿Guardar hoja?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Guardar hoja?": {
+      "main": [
+        [
+          {
+            "node": "Guardar hoja",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar hoja": {
+      "main": [
+        [
+          {
+            "node": "Responder API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "TrackBSaludW6001"
+  }
+}

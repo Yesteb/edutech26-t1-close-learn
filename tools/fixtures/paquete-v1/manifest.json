@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "profile": "mock",
+  "sha256": {
+    "banco.json": "d0dc4e60884e9c309738cf66750d7983141be03b437f24a603348f699e1cdaa9",
+    "motor.js": "8c0eca74f9f9abab9f8899fb48aaa26458a03655448d2c6824633eb06dbd06f3",
+    "vistas.js": "974d51c9a062d0667509bc515beff772d325a371eddf63bd6af4f96d8c1fe5b7",
+    "p1.js": "12850a59784bba040776cf7ff86e965fe081ccaf5ef901f27a86b5d9d4cba4b6"
+  }
+}
