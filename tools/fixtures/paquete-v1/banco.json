@@ -1,0 +1,1229 @@
+{
+  "version": 1,
+  "destrezas": [
+    {
+      "codigo": "M.3.1.39",
+      "texto": "denominador común",
+      "area": "Matemática"
+    }
+  ],
+  "conceptos": [
+    {
+      "ce_id": "CE-FR-01",
+      "destreza_codigo": "M.3.1.39",
+      "descripcion": "suma por componentes",
+      "regla": {
+        "id": "FR-01"
+      }
+    },
+    {
+      "ce_id": "CE-FR-02",
+      "destreza_codigo": "M.3.1.39",
+      "descripcion": "partes de tamaño distinto",
+      "regla": {
+        "id": "FR-02"
+      }
+    },
+    {
+      "ce_id": "CE-FR-03",
+      "destreza_codigo": "M.3.1.39",
+      "descripcion": "conversión sin equivalencia",
+      "regla": {
+        "id": "FR-03"
+      }
+    }
+  ],
+  "textos": [],
+  "items": [
+    {
+      "item_id": "A1",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 1,
+      "enunciado": "½ + ⅓",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "A2",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 2,
+      "enunciado": "¼ + ½",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "A3",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 3,
+      "enunciado": "⅔ + ⅙",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "B1",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "B",
+      "orden": 1,
+      "enunciado": "⅓ + ⅙",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "B2",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "B",
+      "orden": 2,
+      "enunciado": "⅖ + ⅒",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "B3",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "B",
+      "orden": 3,
+      "enunciado": "½ + ⅕",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "A1-G",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 4,
+      "enunciado": "⅓ + ¼",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": "A1"
+    },
+    {
+      "item_id": "A2-G",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 5,
+      "enunciado": "⅕ + ³⁄₁₀",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": "A2"
+    },
+    {
+      "item_id": "A3-G",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 6,
+      "enunciado": "¾ + ⅛",
+      "texto_id": null,
+      "fuente": "Vectores sintéticos del contrato v1",
+      "gemelo_de": "A3"
+    }
+  ],
+  "pasos": [
+    {
+      "paso_id": "A1-P1",
+      "item_id": "A1",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "6",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/5",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          },
+          {
+            "respuesta": "2/6",
+            "razon_id": null,
+            "ce_id": "CE-FR-03"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "A1-P2",
+      "item_id": "A1",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "3/6,2/6",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 3/6,2/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "A1-P3",
+      "item_id": "A1",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "5/6",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/5",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          },
+          {
+            "respuesta": "2/6",
+            "razon_id": null,
+            "ce_id": "CE-FR-03"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "La suma es 5/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    },
+    {
+      "paso_id": "A2-P1",
+      "item_id": "A2",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "4",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/6",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "A2-P2",
+      "item_id": "A2",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "1/4,2/4",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 1/4,2/4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "A2-P3",
+      "item_id": "A2",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "3/4",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/6",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "La suma es 3/4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    },
+    {
+      "paso_id": "A3-P1",
+      "item_id": "A3",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "6",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "3/9",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "A3-P2",
+      "item_id": "A3",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "4/6,1/6",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 4/6,1/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "A3-P3",
+      "item_id": "A3",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "5/6",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "3/9",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "La suma es 5/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    },
+    {
+      "paso_id": "B1-P1",
+      "item_id": "B1",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "6",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/9",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "B1-P2",
+      "item_id": "B1",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "2/6,1/6",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 2/6,1/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "B1-P3",
+      "item_id": "B1",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "1/2",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/9",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "La suma es 1/2.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    },
+    {
+      "paso_id": "B2-P1",
+      "item_id": "B2",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "10",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "3/15",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "B2-P2",
+      "item_id": "B2",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "4/10,1/10",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 4/10,1/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "B2-P3",
+      "item_id": "B2",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "1/2",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "3/15",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "La suma es 1/2.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    },
+    {
+      "paso_id": "B3-P1",
+      "item_id": "B3",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "10",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/7",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "B3-P2",
+      "item_id": "B3",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "5/10,2/10",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 5/10,2/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "B3-P3",
+      "item_id": "B3",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "7/10",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/7",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "La suma es 7/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    },
+    {
+      "paso_id": "A1-G-P1",
+      "item_id": "A1-G",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "12",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 12.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "A1-G-P2",
+      "item_id": "A1-G",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "4/12,3/12",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 4/12,3/12.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "A1-G-P3",
+      "item_id": "A1-G",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "7/12",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "La suma es 7/12.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    },
+    {
+      "paso_id": "A2-G-P1",
+      "item_id": "A2-G",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "10",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "A2-G-P2",
+      "item_id": "A2-G",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "2/10,3/10",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 2/10,3/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "A2-G-P3",
+      "item_id": "A2-G",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "1/2",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "La suma es 1/2.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    },
+    {
+      "paso_id": "A3-G-P1",
+      "item_id": "A3-G",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "8",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El denominador común es 8.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ]
+    },
+    {
+      "paso_id": "A3-G-P2",
+      "item_id": "A3-G",
+      "orden": 2,
+      "enunciado": "¿Cuáles son las dos fracciones con ese denominador, en el orden indicado?",
+      "respuesta_esperada": "6/8,1/8",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes son 6/8,1/8.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ]
+    },
+    {
+      "paso_id": "A3-G-P3",
+      "item_id": "A3-G",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma?",
+      "respuesta_esperada": "7/8",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "La suma es 7/8.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ]
+    }
+  ],
+  "pistas": [
+    {
+      "pista_id": "A1-P1-H1",
+      "paso_id": "A1-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A1-P1-H2",
+      "paso_id": "A1-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número que aparezca en ambas tablas.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A1-P1-H3",
+      "paso_id": "A1-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Usa el menor múltiplo común de los denominadores.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A1-P2-H1",
+      "paso_id": "A1-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "La cantidad pintada no cambia.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A1-P2-H2",
+      "paso_id": "A1-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Partir cada parte en más trozos aumenta ambas cuentas.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A1-P2-H3",
+      "paso_id": "A1-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Multiplica arriba y abajo por el factor que da el denominador común.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A1-P3-H1",
+      "paso_id": "A1-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Los dos grupos ya tienen partes del mismo tamaño.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A1-P3-H2",
+      "paso_id": "A1-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cuenta las partes pintadas de ambos grupos.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A1-P3-H3",
+      "paso_id": "A1-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Suma los numeradores y conserva el denominador común.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P1-H1",
+      "paso_id": "A2-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P1-H2",
+      "paso_id": "A2-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número que aparezca en ambas tablas.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P1-H3",
+      "paso_id": "A2-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Usa el menor múltiplo común de los denominadores.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P2-H1",
+      "paso_id": "A2-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "La cantidad pintada no cambia.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P2-H2",
+      "paso_id": "A2-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Partir cada parte en más trozos aumenta ambas cuentas.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P2-H3",
+      "paso_id": "A2-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Multiplica arriba y abajo por el factor que da el denominador común.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P3-H1",
+      "paso_id": "A2-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Los dos grupos ya tienen partes del mismo tamaño.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P3-H2",
+      "paso_id": "A2-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cuenta las partes pintadas de ambos grupos.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A2-P3-H3",
+      "paso_id": "A2-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Suma los numeradores y conserva el denominador común.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P1-H1",
+      "paso_id": "A3-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P1-H2",
+      "paso_id": "A3-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número que aparezca en ambas tablas.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P1-H3",
+      "paso_id": "A3-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Usa el menor múltiplo común de los denominadores.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P2-H1",
+      "paso_id": "A3-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "La cantidad pintada no cambia.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P2-H2",
+      "paso_id": "A3-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Partir cada parte en más trozos aumenta ambas cuentas.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P2-H3",
+      "paso_id": "A3-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Multiplica arriba y abajo por el factor que da el denominador común.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P3-H1",
+      "paso_id": "A3-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Los dos grupos ya tienen partes del mismo tamaño.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P3-H2",
+      "paso_id": "A3-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cuenta las partes pintadas de ambos grupos.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    },
+    {
+      "pista_id": "A3-P3-H3",
+      "paso_id": "A3-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Suma los numeradores y conserva el denominador común.",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "fixture-b"
+    }
+  ],
+  "catalogo": [
+    {
+      "cat_id": "CAT-TIRAS",
+      "ce_ids": [
+        "CE-FR-01",
+        "CE-FR-02"
+      ],
+      "nombre": "Tiras y recta",
+      "fuente": "Guía IES de fracciones",
+      "pasos": [
+        "Doblar",
+        "pintar",
+        "contrastar",
+        "contar"
+      ],
+      "minutos": 8,
+      "materiales": [
+        "papel"
+      ],
+      "objetivo": "Reconocer partes del mismo tamaño.",
+      "pregunta_cierre": "¿Cómo representarían un cuarto más una mitad?"
+    },
+    {
+      "cat_id": "CAT-EQUIVALENCIAS",
+      "ce_ids": [
+        "CE-FR-03"
+      ],
+      "nombre": "Equivalencias",
+      "fuente": "Banco sintético B",
+      "pasos": [
+        "Doblar tiras iguales",
+        "Comparar las partes",
+        "Mostrar una equivalencia"
+      ],
+      "minutos": 8,
+      "materiales": [
+        "papel"
+      ],
+      "objetivo": "Representar la misma cantidad en partes de diferente tamaño.",
+      "pregunta_cierre": "¿Por qué dos cuartos equivalen a un medio?"
+    }
+  ]
+}

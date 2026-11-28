@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgres:16.14-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      DATABASE_URL: ${DATABASE_URL:?}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 45
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.25.7
+    ports:
+      - '${TRACK_B_BIND_ADDRESS:-127.0.0.1}:${TRACK_B_HOST_PORT:-5678}:5678'
+    environment:
+      WEBHOOK_URL: ${TRACK_B_WEBHOOK_ORIGIN:?}
+      N8N_EDITOR_BASE_URL: ${TRACK_B_WEBHOOK_ORIGIN:?}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?}
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: 'true'
+      GENERIC_TIMEZONE: America/Guayaquil
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: 'false'
+      EXECUTIONS_DATA_SAVE_ON_PROGRESS: 'false'
+      EXECUTIONS_DATA_PRUNE: 'true'
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./.track-b/${TRACK_B_PROFILE:?}/workflows:/workflows:ro
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  ollama-mock:
+    image: node:24.16.0-bookworm-slim
+    profiles: [mock]
+    user: node
+    command: [node, /fixtures/ollama-mock.mjs]
+    environment:
+      OLLAMA_MOCK_SCENARIO: ${OLLAMA_MOCK_SCENARIO:-ia_ok}
+    volumes:
+      - ./tools/fixtures:/fixtures:ro
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:11434/api/tags').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+
+volumes:
+  postgres_data:
+  n8n_data:

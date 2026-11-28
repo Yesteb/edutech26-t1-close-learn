@@ -1,0 +1,174 @@
+{
+  "id": "TrackBSaludW6001",
+  "name": "W6 · Salud",
+  "nodes": [
+    {
+      "id": "salud",
+      "name": "Salud",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "path": "salud",
+        "responseMode": "responseNode"
+      },
+      "webhookId": "track-b-salud"
+    },
+    {
+      "id": "salud-de-instalaci-n",
+      "name": "Salud de instalación",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {
+        "path": "b1/salud-instalacion",
+        "responseMode": "responseNode",
+        "authentication": "basicAuth"
+      },
+      "webhookId": "track-b-b1/salud-instalacion",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "TrackBBasicAuth1",
+          "name": "Track B · Instalación docente"
+        }
+      }
+    },
+    {
+      "id": "sonda-postgresql",
+      "name": "Sonda PostgreSQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT 1 AS ok",
+        "options": {
+          "connectionTimeout": 2
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "sonda-ollama",
+      "name": "Sonda Ollama",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "url": "__OLLAMA_TAGS_URL__",
+        "options": {
+          "timeout": 2000
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "estado",
+      "name": "Estado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const postgres = Number($('Sonda PostgreSQL').first().json.ok) === 1;\nconst ollama = Array.isArray($json.models) && $json.models.some(({ name }) => name === __OLLAMA_MODEL__);\nreturn [{ json: {\n  n8n: 'ok',\n  postgres: postgres ? 'ok' : 'caido',\n  ollama: ollama ? 'ok' : 'caido',\n  semaforo: !postgres ? 'rojo' : ollama ? 'verde' : 'amarillo',\n} }];"
+      }
+    },
+    {
+      "id": "responder-salud",
+      "name": "Responder salud",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": "={{ $json.postgres === 'ok' ? 200 : 503 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Salud": {
+      "main": [
+        [
+          {
+            "node": "Sonda PostgreSQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salud de instalación": {
+      "main": [
+        [
+          {
+            "node": "Sonda PostgreSQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sonda PostgreSQL": {
+      "main": [
+        [
+          {
+            "node": "Sonda Ollama",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sonda Ollama": {
+      "main": [
+        [
+          {
+            "node": "Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado": {
+      "main": [
+        [
+          {
+            "node": "Responder salud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

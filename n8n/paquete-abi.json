@@ -1,0 +1,48 @@
+{
+  "id": "TrackBPaqueteABI",
+  "name": "Paquete pedagógico · ABI v1",
+  "nodes": [
+    {
+      "id": "entrada-interna",
+      "name": "Entrada interna",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "funciones-del-paquete",
+      "name": "Funciones del paquete",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "jsCode": "__PAQUETE_CODE__"
+      }
+    }
+  ],
+  "connections": {
+    "Entrada interna": {
+      "main": [
+        [
+          {
+            "node": "Funciones del paquete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
