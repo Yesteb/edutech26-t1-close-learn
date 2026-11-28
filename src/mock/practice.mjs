@@ -1,4 +1,8 @@
-import { items } from './fixtures.mjs'
+import { cargarBanco } from '../banco/cargar.mjs'
+import { cargarMotor } from '../motor/cargar.mjs'
+
+const banco = cargarBanco()
+const { calificar } = cargarMotor()
 
 export const adaptationDefaults = Object.freeze({
   menos_items: false, mas_tiempo: false, voz: false, letra_grande: false, alto_contraste: false,
@@ -10,18 +14,46 @@ export function newRecord(adaptations = adaptationDefaults) {
     itemHelp: 0 }
 }
 
-export function assignedItems(form, adaptations = adaptationDefaults) {
-  return [1, 2, 3].slice(0, adaptations.menos_items ? 2 : 3).map(number => items[form + number])
+export function assignedItems(form, adaptations = adaptationDefaults, area) {
+  return banco.itemsAsignables(form, area).slice(0, adaptations.menos_items ? 2 : 3)
 }
+
+export const pasosDe = itemId => banco.pasosDe(itemId)
+const textoDe = textoId => (textoId ? banco.banco.textos.find(t => t.texto_id === textoId) ?? null : null)
+export const textoDeItem = item => textoDe(item?.texto_id)
 
 export function publicStep({ paso_id, orden, enunciado, razones, opciones }) {
-  return { paso_id, orden, enunciado, razones, opciones }
+  return { paso_id, orden, enunciado, razones, opciones: opciones ?? [] }
 }
 
-export function target(record, form) {
-  const original = assignedItems(form, record.adaptations)[record.index]
-  const active = record.twin ? items['G-' + original.item_id] : original
-  return { original, active, step: active?.pasos[record.step] }
+export function target(record, form, area) {
+  const original = assignedItems(form, record.adaptations, area)[record.index]
+  const active = original ? (record.twin ? banco.gemeloDe(original.item_id) : original) : undefined
+  const step = active ? pasosDe(active.item_id)[record.step] : undefined
+  return { original, active, step }
+}
+
+// "Insignias solo por resolución sin ayuda" (PLAN_JULIO A6), contadas por destreza: se otorga
+// cuando TODOS los ítems asignados de esa destreza quedaron correctos y sin ninguna pista.
+function insigniasDe(cls, record, form) {
+  const asignados = assignedItems(form, record.adaptations, cls.area)
+  const esperadosPorDestreza = new Map()
+  for (const item of asignados) {
+    const destreza = banco.item(item.item_id)?.destreza_codigo
+    esperadosPorDestreza.set(destreza, (esperadosPorDestreza.get(destreza) ?? 0) + 1)
+  }
+  const logradosPorDestreza = new Map()
+  for (const resultado of record.results) {
+    const destreza = banco.item(resultado.item_id)?.destreza_codigo
+    if (resultado.correct && resultado.help === 0) {
+      logradosPorDestreza.set(destreza, (logradosPorDestreza.get(destreza) ?? 0) + 1)
+    }
+  }
+  const insignias = []
+  for (const [destreza, esperados] of esperadosPorDestreza) {
+    if (esperados > 0 && logradosPorDestreza.get(destreza) === esperados) insignias.push('INSIGNIA-' + destreza)
+  }
+  return insignias
 }
 
 const iso = time => new Date(time).toISOString()
@@ -29,20 +61,21 @@ export const deadline = (cls, record) => cls.opened === null ? null :
   cls.opened + (record.adaptations.mas_tiempo ? 15 : 10) * 60_000
 
 export function state(cls, record, form) {
-  const { active, step } = target(record, form)
+  const { active, step } = target(record, form, cls.area)
   return {
     revision: record.revision,
     modo: form === 'A' ? 'practica' : 'cierre',
-    actual: active ? { item_id: active.item_id, enunciado: active.enunciado, paso: publicStep(step), texto: null } : null,
+    actual: active ? { item_id: active.item_id, enunciado: active.enunciado, paso: publicStep(step),
+      texto: textoDe(active.texto_id) } : null,
     fase: active ? (record.twin ? 'gemelo' : 'paso') : 'fin',
-    items_asignados: assignedItems(form, record.adaptations).length,
+    items_asignados: assignedItems(form, record.adaptations, cls.area).length,
     items_terminados: record.results.length,
     sin_ayuda: record.results.filter(result => result.correct && result.help === 0).length,
     pista: record.hint,
     solucion_disponible_desde: record.help === 3 ? iso(record.hintAt + 8000) : null,
     vence_en: form === 'B' ? iso(deadline(cls, record)) : null,
     adaptaciones: record.adaptations,
-    insignias: [],
+    insignias: insigniasDe(cls, record, form),
   }
 }
 
@@ -63,36 +96,38 @@ export function invalid(message = 'Revisa los campos.') {
   throw new MockError(422, 'CAMPO_INVALIDO', message)
 }
 
-function evaluate(step, answer, reason) {
-  if (typeof answer !== 'string' || !step.razones.some(option => option.id === reason)) invalid()
-  const input = answer.trim()
-  const fraction = value => value.split('/').map(BigInt)
-  const validFraction = /^\d+\/[1-9]\d*$/
-  let match
-  if (step.orden === 1) {
-    if (!/^\d+$/.test(input) && !validFraction.test(input)) invalid()
-    match = /^\d+$/.test(input) && BigInt(input) === BigInt(step.esperada)
-  } else if (step.orden === 2) {
-    const parts = input.split(',').map(part => part.trim())
-    if (parts.length !== 2 || !parts.every(part => validFraction.test(part))) invalid()
-    match = parts.join(',') === step.esperada
-  } else {
-    if (!validFraction.test(input)) invalid()
-    const [a, b] = fraction(input)
-    const [c, d] = fraction(step.esperada)
-    match = a * d === b * c
+// Validación de forma (API, antes de invocar al motor puro). El motor (src/motor/motor.js)
+// no valida forma: recibe entradas ya saneadas y solo decide corrección/CE (CONTRACTS.md §3).
+function formatoValido(paso, entrada) {
+  const tipo = paso.tolerancia.tipo
+  if (tipo === 'entero') return /^\d+$/.test(entrada) || /^\d+\/[1-9]\d*$/.test(entrada)
+  if (tipo === 'par_ordenado') {
+    const partes = entrada.split(',').map(parte => parte.trim())
+    return partes.length === 2 && partes.every(parte => /^\d+\/[1-9]\d*$/.test(parte))
   }
-  const correcta = match && reason === step.razon
-  return { correcta, ce_id: !correcta && reason === 'R-SUMA' && Object.hasOwn(step.ce, input) ? step.ce[input] : null }
+  if (tipo === 'fraccion_exacta' || tipo === 'fraccion_equivalente') return /^\d+\/[1-9]\d*$/.test(entrada)
+  if (tipo === 'opcion') return (paso.opciones ?? []).some(opcion => opcion.id === entrada)
+  return false
 }
+
+function calificarRespuesta(paso, respuesta, razon) {
+  if (typeof respuesta !== 'string' || !paso.razones.some(opcion => opcion.id === razon)) invalid()
+  const entrada = respuesta.trim()
+  if (!formatoValido(paso, entrada)) invalid()
+  return calificar(paso, respuesta, razon)
+}
+
+// Convención del banco: el último elemento de `razones` es la razón pedagógicamente correcta
+// (CONTRACTS.md §3.1); se usa solo para sembrar fixtures sintéticas, nunca para calificar.
+const razonCorrecta = paso => paso.razones.at(-1).id
 
 function advance(record, item, step, correct, finish = false) {
   record.help = 0
   record.hint = null
   record.hintAt = null
   record.twin = false
-  if (finish || step.orden === item.pasos.length) {
-    record.results.push({ correct, help: record.itemHelp })
+  if (finish || step.orden === pasosDe(item.item_id).length) {
+    record.results.push({ correct, help: record.itemHelp, item_id: item.item_id })
     record.index++
     record.step = 0
     record.itemHelp = 0
@@ -102,7 +137,7 @@ function advance(record, item, step, correct, finish = false) {
 }
 
 export function applyAttempt(cls, record, form, body, origin, time) {
-  const { original, active, step } = target(record, form)
+  const { original, active, step } = target(record, form, cls.area)
   if (!Number.isInteger(body.revision) || typeof body.paso_id !== 'string') invalid()
   if (body.revision !== record.revision || (step && body.paso_id !== step.paso_id)) {
     conflict('REVISION_OBSOLETA', 'Recarga el paso.')
@@ -115,7 +150,8 @@ export function applyAttempt(cls, record, form, body, origin, time) {
   const exposeHint = () => {
     record.help++
     record.hintAt = time
-    record.hint = { nivel: record.help, texto: step.pistas[record.help - 1], parrafo_ref: null }
+    const pista = banco.pistasDe(step.paso_id)[record.help - 1]
+    record.hint = { nivel: pista.nivel, texto: pista.texto, parrafo_ref: pista.parrafo_ref }
     record.itemHelp = Math.max(record.itemHelp, record.help)
   }
   const action = body.accion
@@ -125,7 +161,7 @@ export function applyAttempt(cls, record, form, body, origin, time) {
   let pista = null
   if (action === 'responder') {
     const { respuesta, razon } = body
-    const verdict = evaluate(step, respuesta, razon)
+    const verdict = calificarRespuesta(step, respuesta, razon)
     correcta = verdict.correcta
     ce_id = verdict.ce_id
     const twin = record.twin
@@ -175,14 +211,14 @@ export function applyAttempt(cls, record, form, body, origin, time) {
 
 export function seedRecord(cls, form, { numero, errors, complete = true }, time) {
   const record = newRecord(cls.adaptations.get(numero))
-  for (const item of assignedItems(form, record.adaptations)) {
-    for (const step of item.pasos) {
+  for (const item of assignedItems(form, record.adaptations, cls.area)) {
+    for (const step of pasosDe(item.item_id)) {
       const error = errors.find(entry => entry.item_id === item.item_id && (entry.orden ?? 1) === step.orden)
       const respond = (respuesta, razon) => applyAttempt(cls, record, form, {
         paso_id: step.paso_id, revision: record.revision, accion: 'responder', respuesta, razon,
       }, 'clase', time)
       if (error) respond(error.respuesta, error.razon)
-      if (!error || form === 'A') respond(step.esperada, step.razon)
+      if (!error || form === 'A') respond(step.respuesta_esperada, razonCorrecta(step))
       if (!complete) return record
     }
   }
@@ -190,22 +226,22 @@ export function seedRecord(cls, form, { numero, errors, complete = true }, time)
 }
 
 export function capture(cls, record, form, rows, time) {
-  const selected = assignedItems(form, record.adaptations)
-  const expected = selected.flatMap(item => item.pasos)
+  const selected = assignedItems(form, record.adaptations, cls.area)
+  const expected = selected.flatMap(item => pasosDe(item.item_id))
   if (!Array.isArray(rows) || rows.length !== expected.length ||
       rows.some(row => !row || typeof row !== 'object') ||
       new Set(rows.map(row => row.paso_id)).size !== expected.length) invalid()
   for (const item of selected) {
     let correct = true
-    for (const step of item.pasos) {
+    for (const step of pasosDe(item.item_id)) {
       const row = rows.find(entry => entry.paso_id === step.paso_id)
       if (!row) invalid()
-      const verdict = evaluate(step, row.respuesta, row.razon)
+      const verdict = calificarRespuesta(step, row.respuesta, row.razon)
       correct = form === 'B' ? verdict.correcta : correct && verdict.correcta
       record.attempts.push({ item_id: item.item_id, paso_id: step.paso_id, ...verdict,
         pista_nivel: 0, origen: 'papel', ts: iso(time) })
     }
-    record.results.push({ correct, help: 0 })
+    record.results.push({ correct, help: 0, item_id: item.item_id })
   }
   record.index = selected.length
   record.revision = expected.length

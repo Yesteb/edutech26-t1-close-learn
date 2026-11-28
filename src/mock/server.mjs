@@ -1,12 +1,14 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
+import { cargarBanco } from '../banco/cargar.mjs'
 import { activityContent, baseContent, profiles, seedFor } from './fixtures.mjs'
 import { page } from './pages.mjs'
 import {
   adaptationDefaults, applyAttempt, assignedItems, capture, conflict, deadline, invalid,
-  MockError, newRecord, panelFor, publicStep, seedRecord, state,
+  MockError, newRecord, panelFor, pasosDe, publicStep, seedRecord, state, textoDeItem,
 } from './practice.mjs'
 
+const banco = cargarBanco()
 const demoClass = '11111111-1111-4111-8111-111111111111'
 const demoPractice = '22222222-2222-4222-8222-222222222222'
 const demoActivity = '33333333-3333-4333-8333-333333333333'
@@ -185,6 +187,7 @@ export function createMock({ profile = 'base19', now = Date.now, publicOrigin } 
     if (['grado', 'paralelo', 'destreza_codigo', 'docente_codigo'].some(key =>
       !['string', 'number'].includes(typeof body[key]) || !String(body[key]).trim()) ||
       !['Matemática', 'Lengua'].includes(body.area) ||
+      banco.destreza(body.destreza_codigo)?.area !== body.area ||
       ![8, 10, 15].includes(body.minutos_refuerzo) ||
       !Array.isArray(body.materiales) || body.materiales.length > 5 ||
       !body.materiales.every(value => typeof value === 'string' && value.trim()) ||
@@ -218,7 +221,7 @@ export function createMock({ profile = 'base19', now = Date.now, publicOrigin } 
       const { cls, form } = getCode(id)
       const abierta = form === 'A' || (cls.opened !== null && time < cls.opened + 900_000 &&
         (time < cls.opened + 600_000 || [...cls.adaptations.values()].some(value => value.mas_tiempo)))
-      return screen('practice', { codigo: id, area: cls.area, modo: form === 'A' ? 'practica' : 'cierre', abierta })
+      return screen('practica', { codigo: id, area: cls.area, modo: form === 'A' ? 'practica' : 'cierre', abierta })
     }
     if (operation === 'sesion' && !id && !get) {
       if (typeof body.codigo !== 'string' || !/^[A-HJ-NP-Z2-9]{5}$/.test(body.codigo)) invalid()
@@ -298,15 +301,17 @@ export function createMock({ profile = 'base19', now = Date.now, publicOrigin } 
       }
       if (operation === 'proyeccion') {
         if (cls.opened === null) conflict('REQUIERE_APROBACION', 'Abre un cierre aprobado.')
-        return screen('projection', projection(cls, base), actor.token)
+        return screen('proyeccion', projection(cls, base), actor.token)
       }
       const form = url.searchParams.get('forma') ?? 'A'
       if (!['A', 'B'].includes(form)) invalid()
       const number = url.searchParams.get('numero_lista')
       const adaptations = number === null ? undefined : cls.adaptations.get(rosterNumber(cls, Number(number)))
-      return screen('paper', { forma: form, items: assignedItems(form, adaptations).map(item => ({
-        item_id: item.item_id, enunciado: item.enunciado, pasos: item.pasos.map(publicStep),
-      })), texto: null }, actor.token)
+      const asignados = assignedItems(form, adaptations, cls.area)
+      const texto = asignados.map(textoDeItem).find(Boolean) ?? null
+      return screen('papel', { forma: form, items: asignados.map(item => ({
+        item_id: item.item_id, enunciado: item.enunciado, pasos: pasosDe(item.item_id).map(publicStep),
+      })), texto: texto ? { titulo: texto.titulo, parrafos: texto.parrafos } : null }, actor.token)
     }
     return write(req, actor.token, path, body, () => {
       if (operation === 'adaptaciones') {

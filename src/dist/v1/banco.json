@@ -1,0 +1,2356 @@
+{
+  "version": 1,
+  "destrezas": [
+    {
+      "codigo": "M.3.1.39",
+      "texto": "Opera adiciones y sustracciones de fracciones con distinto denominador mediante conversión a un denominador común.",
+      "area": "Matemática"
+    },
+    {
+      "codigo": "LL.3.3.1",
+      "texto": "Identifica información explícita (literal) en un texto.",
+      "area": "Lengua"
+    },
+    {
+      "codigo": "LL.3.3.2",
+      "texto": "Infiere información implícita a partir de evidencia textual.",
+      "area": "Lengua"
+    },
+    {
+      "codigo": "LL.3.3.3",
+      "texto": "Distingue la idea principal de los detalles secundarios de un texto.",
+      "area": "Lengua"
+    }
+  ],
+  "conceptos": [
+    {
+      "ce_id": "CE-FR-01",
+      "destreza_codigo": "M.3.1.39",
+      "descripcion": "Suma los numeradores y los denominadores de cada fracción por separado, sin hallar un denominador común.",
+      "regla": {
+        "id": "suma-directa"
+      }
+    },
+    {
+      "ce_id": "CE-FR-02",
+      "destreza_codigo": "M.3.1.39",
+      "descripcion": "Suma los numeradores y conserva solo el mayor de los denominadores originales, sin convertir ninguna fracción.",
+      "regla": {
+        "id": "denominador-mayor"
+      }
+    },
+    {
+      "ce_id": "CE-FR-03",
+      "destreza_codigo": "M.3.1.39",
+      "descripcion": "Multiplica los denominadores para hallar uno común, pero olvida escalar los numeradores según el mismo factor.",
+      "regla": {
+        "id": "denominador-sin-conversion"
+      }
+    },
+    {
+      "ce_id": "CE-LEC-01",
+      "destreza_codigo": "LL.3.3.1",
+      "descripcion": "Copia un fragmento literal del texto que no responde la pregunta planteada (copia irrelevante).",
+      "regla": {
+        "id": "copia-irrelevante"
+      }
+    },
+    {
+      "ce_id": "CE-LEC-02",
+      "destreza_codigo": "LL.3.3.2",
+      "descripcion": "Responde con conocimiento general o experiencia propia sin evidencia en el texto.",
+      "regla": {
+        "id": "sin-evidencia"
+      }
+    },
+    {
+      "ce_id": "CE-LEC-03",
+      "destreza_codigo": "LL.3.3.3",
+      "descripcion": "Confunde un detalle secundario, aunque verdadero, con la idea principal del texto.",
+      "regla": {
+        "id": "detalle-por-idea-principal"
+      }
+    }
+  ],
+  "textos": [
+    {
+      "texto_id": "TX-HUERTO",
+      "titulo": "El huerto escolar",
+      "parrafos": [
+        "El curso decidió construir un huerto escolar en el patio trasero. Durante tres semanas, los estudiantes prepararon la tierra, retiraron piedras y sembraron lechugas, rabanitos y albahaca. Cada grupo cuidaba una fila distinta y regaba las plantas todas las mañanas antes de clases.",
+        "A los quince días, las lechugas ya tenían hojas verdes grandes, pero los rabanitos crecían más lento de lo esperado. La profesora explicó que los rabanitos necesitan tierra suelta para que la raíz se expanda sin esfuerzo, y que la tierra del huerto todavía estaba compactada en esa fila.",
+        "Al mes siguiente, el curso cosechó suficientes lechugas y albahaca para preparar una ensalada para toda la escuela. Los rabanitos, en cambio, se cosecharon dos semanas después, ya más grandes. El huerto se convirtió en una actividad semanal que el curso siguió cuidando durante el resto del año."
+      ]
+    }
+  ],
+  "items": [
+    {
+      "item_id": "A1",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 1,
+      "enunciado": "½ + ⅓",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "A2",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 2,
+      "enunciado": "¼ + ½",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "A3",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 3,
+      "enunciado": "⅔ + ⅙",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "B1",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "B",
+      "orden": 1,
+      "enunciado": "⅓ + ⅙",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "B2",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "B",
+      "orden": 2,
+      "enunciado": "⅖ + 1/10",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "B3",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "B",
+      "orden": 3,
+      "enunciado": "½ + ⅕",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "G-A1",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 1,
+      "enunciado": "⅖ + 1/10",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio (gemelo)",
+      "gemelo_de": "A1"
+    },
+    {
+      "item_id": "G-A2",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 2,
+      "enunciado": "½ + ⅕",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio (gemelo)",
+      "gemelo_de": "A2"
+    },
+    {
+      "item_id": "G-A3",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 3,
+      "enunciado": "⅖ + 1/10",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio (gemelo)",
+      "gemelo_de": "A3"
+    },
+    {
+      "item_id": "G-B1",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 1,
+      "enunciado": "¼ + ½",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio (gemelo)",
+      "gemelo_de": "B1"
+    },
+    {
+      "item_id": "G-B2",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 2,
+      "enunciado": "½ + ⅓",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio (gemelo)",
+      "gemelo_de": "B2"
+    },
+    {
+      "item_id": "G-B3",
+      "destreza_codigo": "M.3.1.39",
+      "forma": "A",
+      "orden": 3,
+      "enunciado": "¼ + ½",
+      "texto_id": null,
+      "fuente": "Banco M.3.1.39 — Julio (gemelo)",
+      "gemelo_de": "B3"
+    },
+    {
+      "item_id": "LEC1",
+      "destreza_codigo": "LL.3.3.2",
+      "forma": "A",
+      "orden": 4,
+      "enunciado": "El huerto escolar — primera parte",
+      "texto_id": "TX-HUERTO",
+      "fuente": "Texto original — Julio",
+      "gemelo_de": null
+    },
+    {
+      "item_id": "LEC2",
+      "destreza_codigo": "LL.3.3.2",
+      "forma": "A",
+      "orden": 5,
+      "enunciado": "El huerto escolar — segunda parte",
+      "texto_id": "TX-HUERTO",
+      "fuente": "Texto original — Julio",
+      "gemelo_de": null
+    }
+  ],
+  "pasos": [
+    {
+      "paso_id": "A1-P1",
+      "item_id": "A1",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "6",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/5",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          },
+          {
+            "respuesta": "2/3",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-02"
+          },
+          {
+            "respuesta": "2/6",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-03"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "A1-P2",
+      "item_id": "A1",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "3/6,2/6",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 3/6 y 2/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "A1-P3",
+      "item_id": "A1",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "5/6",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/5",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          },
+          {
+            "respuesta": "2/3",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-02"
+          },
+          {
+            "respuesta": "2/6",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-03"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 5/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "A2-P1",
+      "item_id": "A2",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "4",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/6",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "A2-P2",
+      "item_id": "A2",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "1/4,2/4",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 1/4 y 2/4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "A2-P3",
+      "item_id": "A2",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "3/4",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/6",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 3/4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "A3-P1",
+      "item_id": "A3",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "6",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "3/9",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "A3-P2",
+      "item_id": "A3",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "4/6,1/6",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 4/6 y 1/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "A3-P3",
+      "item_id": "A3",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "5/6",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "3/9",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 5/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B1-P1",
+      "item_id": "B1",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "6",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/9",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B1-P2",
+      "item_id": "B1",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "2/6,1/6",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 2/6 y 1/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B1-P3",
+      "item_id": "B1",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "1/2",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/9",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 1/2.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B2-P1",
+      "item_id": "B2",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "10",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "3/15",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B2-P2",
+      "item_id": "B2",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "4/10,1/10",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 4/10 y 1/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B2-P3",
+      "item_id": "B2",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "1/2",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "3/15",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 1/2.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B3-P1",
+      "item_id": "B3",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "10",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/7",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B3-P2",
+      "item_id": "B3",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "5/10,2/10",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 5/10 y 2/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "B3-P3",
+      "item_id": "B3",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "7/10",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "2/7",
+            "razon_id": "R-SUMA",
+            "ce_id": "CE-FR-01"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 7/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A1-P1",
+      "item_id": "G-A1",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "10",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A1-P2",
+      "item_id": "G-A1",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "4/10,1/10",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 4/10 y 1/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A1-P3",
+      "item_id": "G-A1",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "1/2",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 1/2.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A2-P1",
+      "item_id": "G-A2",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "10",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A2-P2",
+      "item_id": "G-A2",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "5/10,2/10",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 5/10 y 2/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A2-P3",
+      "item_id": "G-A2",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "7/10",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 7/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A3-P1",
+      "item_id": "G-A3",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "10",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A3-P2",
+      "item_id": "G-A3",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "4/10,1/10",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 4/10 y 1/10.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-A3-P3",
+      "item_id": "G-A3",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "1/2",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 1/2.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B1-P1",
+      "item_id": "G-B1",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "4",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B1-P2",
+      "item_id": "G-B1",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "1/4,2/4",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 1/4 y 2/4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B1-P3",
+      "item_id": "G-B1",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "3/4",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 3/4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B2-P1",
+      "item_id": "G-B2",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "6",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B2-P2",
+      "item_id": "G-B2",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "3/6,2/6",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 3/6 y 2/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B2-P3",
+      "item_id": "G-B2",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "5/6",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 5/6.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B3-P1",
+      "item_id": "G-B3",
+      "orden": 1,
+      "enunciado": "¿En cuántas partes iguales conviene partir ambas fracciones?",
+      "respuesta_esperada": "4",
+      "tolerancia": {
+        "tipo": "entero",
+        "razones_validas": [
+          "R-SUMA",
+          "R-MULT"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "El menor múltiplo común de los denominadores es 4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-MULT",
+          "texto": "Busqué un múltiplo común."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B3-P2",
+      "item_id": "G-B3",
+      "orden": 2,
+      "enunciado": "Escribe las dos fracciones equivalentes con el mismo denominador, separadas por una coma.",
+      "respuesta_esperada": "1/4,2/4",
+      "tolerancia": {
+        "tipo": "par_ordenado",
+        "razones_validas": [
+          "R-SUMA",
+          "R-ESCALA"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": false,
+      "solucion": "Las fracciones equivalentes, en orden, son 1/4 y 2/4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-ESCALA",
+          "texto": "Multipliqué arriba y abajo por el mismo número."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "G-B3-P3",
+      "item_id": "G-B3",
+      "orden": 3,
+      "enunciado": "¿Cuál es la suma de las dos fracciones?",
+      "respuesta_esperada": "3/4",
+      "tolerancia": {
+        "tipo": "fraccion_equivalente",
+        "razones_validas": [
+          "R-SUMA",
+          "R-PARTES"
+        ],
+        "reglas_ce": []
+      },
+      "es_final": true,
+      "solucion": "Suma los numeradores y conserva el denominador común. El resultado es 3/4.",
+      "razones": [
+        {
+          "id": "R-SUMA",
+          "texto": "Sumé las partes de arriba y de abajo."
+        },
+        {
+          "id": "R-PARTES",
+          "texto": "Sumé partes del mismo tamaño."
+        }
+      ],
+      "opciones": []
+    },
+    {
+      "paso_id": "LEC1-P1",
+      "item_id": "LEC1",
+      "orden": 1,
+      "enunciado": "¿Qué sembró el curso en el huerto?",
+      "respuesta_esperada": "OP-L1P1-A",
+      "tolerancia": {
+        "tipo": "opcion",
+        "razones_validas": [
+          "R-SABER",
+          "R-EVIDENCIA"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "OP-L1P1-B",
+            "razon_id": null,
+            "ce_id": "CE-LEC-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "El curso sembró lechugas, rabanitos y albahaca.",
+      "razones": [
+        {
+          "id": "R-SABER",
+          "texto": "Lo sé aunque el texto no lo diga."
+        },
+        {
+          "id": "R-EVIDENCIA",
+          "texto": "El texto lo dice directamente."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "OP-L1P1-A",
+          "texto": "Lechugas, rabanitos y albahaca."
+        },
+        {
+          "id": "OP-L1P1-B",
+          "texto": "Piedras que retiraron de la tierra."
+        },
+        {
+          "id": "OP-L1P1-C",
+          "texto": "Flores para decorar la entrada."
+        }
+      ]
+    },
+    {
+      "paso_id": "LEC1-P2",
+      "item_id": "LEC1",
+      "orden": 2,
+      "enunciado": "¿Por qué los rabanitos crecieron más lento que las lechugas?",
+      "respuesta_esperada": "OP-L1P2-A",
+      "tolerancia": {
+        "tipo": "opcion",
+        "razones_validas": [
+          "R-SABER",
+          "R-EVIDENCIA"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "OP-L1P2-B",
+            "razon_id": null,
+            "ce_id": "CE-LEC-02"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "Crecieron más lento porque la tierra estaba compactada y la raíz no podía expandirse con facilidad.",
+      "razones": [
+        {
+          "id": "R-SABER",
+          "texto": "Lo sé aunque el texto no lo diga."
+        },
+        {
+          "id": "R-EVIDENCIA",
+          "texto": "El texto lo dice directamente."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "OP-L1P2-A",
+          "texto": "Porque la tierra de esa fila estaba compactada y la raíz no podía expandirse."
+        },
+        {
+          "id": "OP-L1P2-B",
+          "texto": "Porque recibieron menos agua que las lechugas."
+        },
+        {
+          "id": "OP-L1P2-C",
+          "texto": "Porque el grupo encargado de esa fila olvidó regarlos."
+        }
+      ]
+    },
+    {
+      "paso_id": "LEC1-P3",
+      "item_id": "LEC1",
+      "orden": 3,
+      "enunciado": "¿Cuál es la idea principal del texto?",
+      "respuesta_esperada": "OP-L1P3-A",
+      "tolerancia": {
+        "tipo": "opcion",
+        "razones_validas": [
+          "R-SABER",
+          "R-EVIDENCIA"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "OP-L1P3-B",
+            "razon_id": null,
+            "ce_id": "CE-LEC-03"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "La idea principal es que el curso mantuvo un huerto escolar y aprendió sobre el crecimiento de las plantas.",
+      "razones": [
+        {
+          "id": "R-SABER",
+          "texto": "Lo sé aunque el texto no lo diga."
+        },
+        {
+          "id": "R-EVIDENCIA",
+          "texto": "El texto lo dice directamente."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "OP-L1P3-A",
+          "texto": "El curso mantuvo un huerto escolar y aprendió sobre el crecimiento de distintas plantas."
+        },
+        {
+          "id": "OP-L1P3-B",
+          "texto": "Los rabanitos se cosecharon dos semanas después que las lechugas."
+        },
+        {
+          "id": "OP-L1P3-C",
+          "texto": "La escuela tiene un patio trasero grande."
+        }
+      ]
+    },
+    {
+      "paso_id": "LEC2-P1",
+      "item_id": "LEC2",
+      "orden": 1,
+      "enunciado": "¿Cuánto tiempo prepararon la tierra antes de sembrar?",
+      "respuesta_esperada": "OP-L2P1-A",
+      "tolerancia": {
+        "tipo": "opcion",
+        "razones_validas": [
+          "R-SABER",
+          "R-EVIDENCIA"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "OP-L2P1-B",
+            "razon_id": null,
+            "ce_id": "CE-LEC-01"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "Prepararon la tierra durante tres semanas antes de sembrar.",
+      "razones": [
+        {
+          "id": "R-SABER",
+          "texto": "Lo sé aunque el texto no lo diga."
+        },
+        {
+          "id": "R-EVIDENCIA",
+          "texto": "El texto lo dice directamente."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "OP-L2P1-A",
+          "texto": "Tres semanas."
+        },
+        {
+          "id": "OP-L2P1-B",
+          "texto": "Quince días."
+        },
+        {
+          "id": "OP-L2P1-C",
+          "texto": "Un mes."
+        }
+      ]
+    },
+    {
+      "paso_id": "LEC2-P2",
+      "item_id": "LEC2",
+      "orden": 2,
+      "enunciado": "¿Por qué el curso decidió preparar una ensalada?",
+      "respuesta_esperada": "OP-L2P2-A",
+      "tolerancia": {
+        "tipo": "opcion",
+        "razones_validas": [
+          "R-SABER",
+          "R-EVIDENCIA"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "OP-L2P2-B",
+            "razon_id": null,
+            "ce_id": "CE-LEC-02"
+          }
+        ]
+      },
+      "es_final": false,
+      "solucion": "Prepararon la ensalada porque ya habían cosechado suficientes lechugas y albahaca.",
+      "razones": [
+        {
+          "id": "R-SABER",
+          "texto": "Lo sé aunque el texto no lo diga."
+        },
+        {
+          "id": "R-EVIDENCIA",
+          "texto": "El texto lo dice directamente."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "OP-L2P2-A",
+          "texto": "Porque ya habían cosechado suficientes lechugas y albahaca."
+        },
+        {
+          "id": "OP-L2P2-B",
+          "texto": "Porque la profesora se lo pidió para una tarea."
+        },
+        {
+          "id": "OP-L2P2-C",
+          "texto": "Porque querían celebrar el fin de año escolar."
+        }
+      ]
+    },
+    {
+      "paso_id": "LEC2-P3",
+      "item_id": "LEC2",
+      "orden": 3,
+      "enunciado": "¿Cuál es la idea principal del último párrafo?",
+      "respuesta_esperada": "OP-L2P3-A",
+      "tolerancia": {
+        "tipo": "opcion",
+        "razones_validas": [
+          "R-SABER",
+          "R-EVIDENCIA"
+        ],
+        "reglas_ce": [
+          {
+            "respuesta": "OP-L2P3-B",
+            "razon_id": null,
+            "ce_id": "CE-LEC-03"
+          }
+        ]
+      },
+      "es_final": true,
+      "solucion": "La idea principal del último párrafo es que el huerto se convirtió en una actividad semanal del curso.",
+      "razones": [
+        {
+          "id": "R-SABER",
+          "texto": "Lo sé aunque el texto no lo diga."
+        },
+        {
+          "id": "R-EVIDENCIA",
+          "texto": "El texto lo dice directamente."
+        }
+      ],
+      "opciones": [
+        {
+          "id": "OP-L2P3-A",
+          "texto": "El huerto se convirtió en una actividad semanal que el curso siguió cuidando."
+        },
+        {
+          "id": "OP-L2P3-B",
+          "texto": "Los rabanitos se cosecharon más grandes dos semanas después."
+        },
+        {
+          "id": "OP-L2P3-C",
+          "texto": "La ensalada fue para toda la escuela."
+        }
+      ]
+    }
+  ],
+  "pistas": [
+    {
+      "pista_id": "PI-1",
+      "paso_id": "A1-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-2",
+      "paso_id": "A1-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número en ambas tablas de multiplicar. ¿Cuál se repite primero?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-3",
+      "paso_id": "A1-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Con cuartos y tercios puedes usar doce partes. ¿Qué número sirve en este ejercicio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-4",
+      "paso_id": "A1-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para conservar el valor, ¿qué haces arriba si multiplicas abajo?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-5",
+      "paso_id": "A1-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "En cada fracción divide el denominador común por el original. ¿Qué factor obtienes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-6",
+      "paso_id": "A1-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto son tres doceavos. ¿Cómo hallarías los doceavos de un tercio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-7",
+      "paso_id": "A1-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Si las partes son del mismo tamaño, ¿qué números cuentas para sumar?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-8",
+      "paso_id": "A1-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cada denominador indica el tamaño de la parte. ¿Qué número indica cuántas hay?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-9",
+      "paso_id": "A1-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto más dos cuartos son tres cuartos. ¿Cuántas partes juntas en tu suma?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-10",
+      "paso_id": "A2-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-11",
+      "paso_id": "A2-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número en ambas tablas de multiplicar. ¿Cuál se repite primero?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-12",
+      "paso_id": "A2-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Con cuartos y tercios puedes usar doce partes. ¿Qué número sirve en este ejercicio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-13",
+      "paso_id": "A2-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para conservar el valor, ¿qué haces arriba si multiplicas abajo?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-14",
+      "paso_id": "A2-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "En cada fracción divide el denominador común por el original. ¿Qué factor obtienes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-15",
+      "paso_id": "A2-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto son tres doceavos. ¿Cómo hallarías los doceavos de un tercio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-16",
+      "paso_id": "A2-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Si las partes son del mismo tamaño, ¿qué números cuentas para sumar?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-17",
+      "paso_id": "A2-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cada denominador indica el tamaño de la parte. ¿Qué número indica cuántas hay?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-18",
+      "paso_id": "A2-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto más dos cuartos son tres cuartos. ¿Cuántas partes juntas en tu suma?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-19",
+      "paso_id": "A3-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-20",
+      "paso_id": "A3-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número en ambas tablas de multiplicar. ¿Cuál se repite primero?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-21",
+      "paso_id": "A3-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Con cuartos y tercios puedes usar doce partes. ¿Qué número sirve en este ejercicio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-22",
+      "paso_id": "A3-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para conservar el valor, ¿qué haces arriba si multiplicas abajo?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-23",
+      "paso_id": "A3-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "En cada fracción divide el denominador común por el original. ¿Qué factor obtienes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-24",
+      "paso_id": "A3-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto son tres doceavos. ¿Cómo hallarías los doceavos de un tercio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-25",
+      "paso_id": "A3-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Si las partes son del mismo tamaño, ¿qué números cuentas para sumar?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-26",
+      "paso_id": "A3-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cada denominador indica el tamaño de la parte. ¿Qué número indica cuántas hay?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-27",
+      "paso_id": "A3-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto más dos cuartos son tres cuartos. ¿Cuántas partes juntas en tu suma?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-28",
+      "paso_id": "B1-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-29",
+      "paso_id": "B1-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número en ambas tablas de multiplicar. ¿Cuál se repite primero?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-30",
+      "paso_id": "B1-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Con cuartos y tercios puedes usar doce partes. ¿Qué número sirve en este ejercicio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-31",
+      "paso_id": "B1-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para conservar el valor, ¿qué haces arriba si multiplicas abajo?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-32",
+      "paso_id": "B1-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "En cada fracción divide el denominador común por el original. ¿Qué factor obtienes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-33",
+      "paso_id": "B1-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto son tres doceavos. ¿Cómo hallarías los doceavos de un tercio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-34",
+      "paso_id": "B1-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Si las partes son del mismo tamaño, ¿qué números cuentas para sumar?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-35",
+      "paso_id": "B1-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cada denominador indica el tamaño de la parte. ¿Qué número indica cuántas hay?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-36",
+      "paso_id": "B1-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto más dos cuartos son tres cuartos. ¿Cuántas partes juntas en tu suma?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-37",
+      "paso_id": "B2-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-38",
+      "paso_id": "B2-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número en ambas tablas de multiplicar. ¿Cuál se repite primero?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-39",
+      "paso_id": "B2-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Con cuartos y tercios puedes usar doce partes. ¿Qué número sirve en este ejercicio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-40",
+      "paso_id": "B2-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para conservar el valor, ¿qué haces arriba si multiplicas abajo?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-41",
+      "paso_id": "B2-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "En cada fracción divide el denominador común por el original. ¿Qué factor obtienes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-42",
+      "paso_id": "B2-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto son tres doceavos. ¿Cómo hallarías los doceavos de un tercio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-43",
+      "paso_id": "B2-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Si las partes son del mismo tamaño, ¿qué números cuentas para sumar?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-44",
+      "paso_id": "B2-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cada denominador indica el tamaño de la parte. ¿Qué número indica cuántas hay?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-45",
+      "paso_id": "B2-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto más dos cuartos son tres cuartos. ¿Cuántas partes juntas en tu suma?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-46",
+      "paso_id": "B3-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para sumar, ¿cómo deben ser las partes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-47",
+      "paso_id": "B3-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Busca un número en ambas tablas de multiplicar. ¿Cuál se repite primero?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-48",
+      "paso_id": "B3-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Con cuartos y tercios puedes usar doce partes. ¿Qué número sirve en este ejercicio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-49",
+      "paso_id": "B3-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Para conservar el valor, ¿qué haces arriba si multiplicas abajo?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-50",
+      "paso_id": "B3-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "En cada fracción divide el denominador común por el original. ¿Qué factor obtienes?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-51",
+      "paso_id": "B3-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto son tres doceavos. ¿Cómo hallarías los doceavos de un tercio?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-52",
+      "paso_id": "B3-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Si las partes son del mismo tamaño, ¿qué números cuentas para sumar?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-53",
+      "paso_id": "B3-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "Cada denominador indica el tamaño de la parte. ¿Qué número indica cuántas hay?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-54",
+      "paso_id": "B3-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "Un cuarto más dos cuartos son tres cuartos. ¿Cuántas partes juntas en tu suma?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a2"
+    },
+    {
+      "pista_id": "PI-55",
+      "paso_id": "LEC1-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "Relee la primera parte del texto. ¿Qué palabras nombran plantas?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-56",
+      "paso_id": "LEC1-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "La respuesta está en el párrafo 1. Vuelve a leerlo con atención.",
+      "parrafo_ref": 0,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-57",
+      "paso_id": "LEC1-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "En el párrafo 1, ¿qué palabra nombra la verdura de raíz que crece bajo tierra?",
+      "parrafo_ref": 0,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-58",
+      "paso_id": "LEC1-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "¿Qué explicó la profesora sobre la tierra de esa fila?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-59",
+      "paso_id": "LEC1-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "La respuesta está en el párrafo 2. Vuelve a leerlo con atención.",
+      "parrafo_ref": 1,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-60",
+      "paso_id": "LEC1-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "En el párrafo 2, ¿qué palabra describe cómo debe estar la tierra para que la raíz crezca?",
+      "parrafo_ref": 1,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-61",
+      "paso_id": "LEC1-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "¿De qué trata el texto completo, no solo una parte?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-62",
+      "paso_id": "LEC1-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "La idea principal se anuncia desde el párrafo 1. Vuelve a leerlo.",
+      "parrafo_ref": 0,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-63",
+      "paso_id": "LEC1-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "En el párrafo 1, ¿qué palabra nombra el lugar que el curso construyó?",
+      "parrafo_ref": 0,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-64",
+      "paso_id": "LEC2-P1",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "¿Cuántas semanas se mencionan al inicio del texto?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-65",
+      "paso_id": "LEC2-P1",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "La respuesta está en el párrafo 1. Vuelve a leerlo con atención.",
+      "parrafo_ref": 0,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-66",
+      "paso_id": "LEC2-P1",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "En el párrafo 1, ¿qué palabra indica el número de semanas de preparación?",
+      "parrafo_ref": 0,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-67",
+      "paso_id": "LEC2-P2",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "¿Qué había cosechado el curso antes de preparar la ensalada?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-68",
+      "paso_id": "LEC2-P2",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "La respuesta está en el párrafo 3. Vuelve a leerlo con atención.",
+      "parrafo_ref": 2,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-69",
+      "paso_id": "LEC2-P2",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "En el párrafo 3, ¿qué palabra nombra lo que cosecharon junto a las lechugas?",
+      "parrafo_ref": 2,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-70",
+      "paso_id": "LEC2-P3",
+      "ce_id": null,
+      "nivel": 1,
+      "texto": "¿Qué pasó con el huerto después de la cosecha, según el final del texto?",
+      "parrafo_ref": null,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-71",
+      "paso_id": "LEC2-P3",
+      "ce_id": null,
+      "nivel": 2,
+      "texto": "La respuesta está en el párrafo 3. Vuelve a leerlo con atención.",
+      "parrafo_ref": 2,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    },
+    {
+      "pista_id": "PI-72",
+      "paso_id": "LEC2-P3",
+      "ce_id": null,
+      "nivel": 3,
+      "texto": "En el párrafo 3, ¿qué palabra indica con qué frecuencia se mantuvo la actividad?",
+      "parrafo_ref": 2,
+      "aprobada": true,
+      "aprobada_por": "revision-a6"
+    }
+  ],
+  "catalogo": [
+    {
+      "cat_id": "CAT-TIRAS",
+      "ce_ids": [
+        "CE-FR-01"
+      ],
+      "nombre": "Tiras y recta",
+      "fuente": "Guía IES de fracciones",
+      "pasos": [
+        "Doblen tiras iguales en medios y tercios.",
+        "Pinten una mitad y un tercio.",
+        "Comparen dos quintos con una mitad en la recta.",
+        "Marquen sextos y cuenten las partes pintadas."
+      ],
+      "minutos": 8,
+      "materiales": [
+        "papel"
+      ],
+      "objetivo": "Reconocer partes del mismo tamaño.",
+      "pregunta_cierre": "¿Cómo representarían un cuarto más una mitad?"
+    }
+  ]
+}

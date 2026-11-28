@@ -358,3 +358,50 @@ test('creación de clase, alcance de token, adaptación y captura transaccional'
   assert.equal(session.estado.fase, 'fin');
   error(await request(adaptationPath, { auth, body: adaptation }), 409, 'ACCION_NO_PERMITIDA');
 });
+
+test('adaptado reduce los ítems asignados y expone las cinco adaptaciones en el estado', async (t) => {
+  const { request } = await harness(t, 'adaptado');
+  const session = status(await enter(request), 200);
+  assert.equal(session.estado.items_asignados, 2);
+  assert.equal(session.estado.actual.item_id, 'A1');
+  assert.deepEqual(session.estado.adaptaciones, {
+    menos_items: true, mas_tiempo: true, voz: true, letra_grande: true, alto_contraste: true,
+  });
+  const panel = status(await request(panelPath, { auth: teacher }), 200);
+  assert.equal(panel.adaptaciones_activas, 1);
+});
+
+test('parciales separa pares, solo_a y abandonos sin inflar el denominador', async (t) => {
+  const { request } = await harness(t, 'parciales');
+  const panel = status(await request(panelPath, { auth: teacher }), 200);
+  assert.equal(panel.practicaron, 3);
+  assert.deepEqual(panel.comparacion, {
+    pares: 1, solo_a: 1, solo_b: 0, parciales: 2,
+    antes: 0, despues: 3, total_a: 3, total_b: 3, delta_pp: 100,
+  });
+  assert.deepEqual(panel.ayuda, {
+    sin_ayuda: 0, con_pistas: 2, con_solucion: 0, sin_resolver: 1, por_nivel: [7, 0, 0],
+  });
+});
+
+test('ia_ok propone un borrador con origen ia cuando el modelo está sano', async (t) => {
+  const { request } = await harness(t, 'ia_ok');
+  assert.deepEqual(status(await request('/salud'), 200), {
+    n8n: 'ok', postgres: 'ok', ollama: 'ok', semaforo: 'verde',
+  });
+  const draft = status(await request(`/refuerzo/${classId}`, { auth: teacher, body: { accion: 'proponer' } }), 201);
+  assert.equal(draft.origen, 'ia');
+  assert.equal(draft.estado, 'borrador');
+  const review = status(await request(`/revision/${draft.actividad_id}`, { auth: teacher }), 200);
+  assert.equal(review.origen, 'ia');
+  assert.equal(review.contenido.titulo, 'Dos tiras del mismo largo');
+});
+
+test('la calificación provisional rechaza decimales, negativos, vacíos y denominador cero', async (t) => {
+  const { request } = await harness(t);
+  const current = status(await enter(request), 200).estado;
+  for (const respuesta of ['', '2.5', '-1/2', '3/0']) {
+    error(await action(request, current, 'responder', { respuesta, razon: 'R-SUMA' }), 422, 'CAMPO_INVALIDO');
+  }
+  assert.deepEqual(status(await request('/estado', { auth: pupil }), 200), current);
+});
