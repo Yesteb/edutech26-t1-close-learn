@@ -1,6 +1,6 @@
 {
   "n8n": "2.25.7",
-  "paquete_sha256": "6bf2da5f697e77f331de0d21dbd3a3cae99d6a4b27dee89726430e7d6c428b8a",
+  "paquete_sha256": "43c704a45ae4a6f81c8ff5cb35d1d8623e678914c55638b757a670561f9453c5",
   "workflows": [
     {
       "id": "TrackBSaludW6001",
