@@ -1,0 +1,348 @@
+{
+  "id": "TrackBW5Cierre001",
+  "name": "W5 · Cierre",
+  "nodes": [
+    {
+      "id": "6a61a65e-4b69-4977-8d7e-34d08b574435",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        0
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.cuerpo }}",
+        "options": {
+          "responseCode": "={{ $json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "={{ $json.tipo }}"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Referrer-Policy",
+                "value": "no-referrer"
+              },
+              {
+                "name": "X-Content-Type-Options",
+                "value": "nosniff"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "fe6c0bb4-c3f9-4296-8176-0692e7d9a208",
+      "name": "PG caído",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const BASE = \"http://127.0.0.1:5678/webhook\";\nconst INTERNO = \"http://127.0.0.1:5678\";\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nreturn [{ json: fallo(503, 'PG_ERROR', 'La base de datos no está disponible.', true) }];\n"
+      }
+    },
+    {
+      "id": "af37083a-55a3-4e45-8992-95f1f5dad96a",
+      "name": "POST /cierre",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": ":clase_id__cierre",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "cierre"
+    },
+    {
+      "id": "8146f9ce-a690-4d82-80e8-a3da84f9fae7",
+      "name": "POST /cierre · SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'abrir_cierre', rol: 'docente', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: { clase_id: Object.values($json.params || {})[0], clave: ($json.headers['idempotency-key'] || null) } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "6584dcd4-9034-4c78-85a0-57fc00dc001b",
+      "name": "POST /cierre · salida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const BASE = \"http://127.0.0.1:5678/webhook\";\nconst INTERNO = \"http://127.0.0.1:5678\";\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nconst w = nw($('POST /cierre').first().json);\nconst r = $json.resultado;\nreturn [{ json: desdeApi(r, (c, status) => json(status, { practica_id: c.practica_id, codigo: c.codigo, cierra_en: c.cierra_en,\n  proyeccion_url: BASE + '/proyeccion/' + w.params.clase_id + '?token=' + tokenDocente(w) })) }];\n"
+      }
+    },
+    {
+      "id": "7f1db4e5-3ae4-41f5-823c-c3f5ffb4fb75",
+      "name": "GET /proyeccion",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": ":clase_id__proyeccion",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "proyeccion"
+    },
+    {
+      "id": "84f2593f-791f-4d90-87cb-caaed01e0c44",
+      "name": "GET /proyeccion · SQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        260,
+        400
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ op: 'leer_proyeccion', rol: 'docente', credencial: ((($json.headers.authorization || '').match(/^Bearer\\s+(\\S+)$/i) || [])[1] || ($json.query && $json.query.token) || null), p: { clase_id: Object.values($json.params || {})[0] } }) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "946e6caf-c531-417f-85f3-54b91532d4a9",
+      "name": "GET /proyeccion · salida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        400
+      ],
+      "parameters": {
+        "jsCode": "const BASE = \"http://127.0.0.1:5678/webhook\";\nconst INTERNO = \"http://127.0.0.1:5678\";\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\n// ABI v1 — CONTRACTS.md §3. Declaración de función de primer nivel con nombre y argumentos\n// exactos: render(vista,modelo,baseURL) -> HTML autocontenido. Sin módulos, imports, export,\n// require, DOM ni dependencias externas en el ámbito de carga. El HTML que esta función\n// devuelve sí puede contener JavaScript de navegador (ese código corre en el cliente, no aquí).\nfunction escaparHtml(valor) {\n  return String(valor == null ? '' : valor).replace(/[&<>\"']/g, function (caracter) {\n    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[caracter];\n  });\n}\n\nfunction jsonParaHtml(valor) {\n  return JSON.stringify(valor).replace(/</g, '\\\\u003c');\n}\n\nfunction plantilla(titulo, marcado, config, script) {\n  return '<!doctype html>\\n<html lang=\"es\">\\n<meta charset=\"utf-8\">\\n' +\n    '<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\\n' +\n    '<meta name=\"referrer\" content=\"no-referrer\">\\n' +\n    '<title>' + escaparHtml(titulo) + '</title>\\n' +\n    '<style>\\n' +\n    '  body{font:18px/1.5 system-ui,sans-serif;color:#182138;background:#f5f7fb;margin:0}\\n' +\n    '  main{max-width:44rem;margin:0 auto;padding:1.25rem}\\n' +\n    '  h1{line-height:1.15} label{display:block;margin:.75rem 0}\\n' +\n    '  button,input,select,textarea{box-sizing:border-box;font:inherit;padding:.5rem;max-width:100%}\\n' +\n    '  input[type=number]{width:8rem}\\n' +\n    '  input:not([type=number]),select,textarea{display:block;width:100%}\\n' +\n    '  button{cursor:pointer;margin:0 .5rem .5rem 0}\\n' +\n    '  a{color:#164d9a;overflow-wrap:anywhere} [hidden]{display:none!important}\\n' +\n    '  .code{font-size:3rem;letter-spacing:.12em;font-weight:bold}\\n' +\n    '  .qr{display:block;width:min(15rem,100%);height:auto}\\n' +\n    '  .pista{border-left:.25rem solid #164d9a;padding-left:.75rem}\\n' +\n    '  .parrafo-resaltado{background:#fff3b0;padding:.25rem .5rem;border-radius:.25rem}\\n' +\n    '  .error{color:#9e2020}\\n' +\n    '  .voz{background:none;border:1px solid #164d9a;border-radius:.3rem}\\n' +\n    '  [data-alto-contraste] body{background:#000;color:#fff}\\n' +\n    '  [data-alto-contraste] a{color:#9fd3ff}\\n' +\n    '  [data-letra-grande] body{font-size:24px}\\n' +\n    '  @media print{body{background:white;color:black} .no-print{display:none}}\\n' +\n    '</style>\\n' +\n    '<main><h1>' + escaparHtml(titulo) + '</h1>' + marcado + '</main>\\n' +\n    (script ? '<script type=\"application/json\" id=\"config\">' + jsonParaHtml(config) + '</script>\\n' +\n      '<script>(' + script.toString() + ')();</script>' : '') +\n    '</html>';\n}\n\nfunction qr(url) {\n  // Los enlaces del mock caben en un bloque versión 4-L. Se renderizan sus módulos localmente.\n  var bytes = [];\n  for (var i = 0; i < url.length; i++) bytes.push(url.charCodeAt(i) & 0xff);\n  if (bytes.length > 78) return '';\n\n  var bits = [];\n  function anexar(valor, ancho) {\n    for (var bit = ancho - 1; bit >= 0; bit--) bits.push((valor >>> bit) & 1);\n  }\n  anexar(4, 4);\n  anexar(bytes.length, 8);\n  for (var b = 0; b < bytes.length; b++) anexar(bytes[b], 8);\n  anexar(0, 4);\n  var datos = [];\n  for (var i2 = 0; i2 < bits.length; i2 += 8) {\n    var byte = 0;\n    for (var j = 0; j < 8; j++) byte = (byte << 1) | (bits[i2 + j] || 0);\n    datos.push(byte);\n  }\n  for (var k = 0; datos.length < 80; k++) datos.push(k % 2 === 0 ? 0xec : 0x11);\n\n  function multiplicar(izq, der) {\n    var producto = 0;\n    for (; der > 0; der >>>= 1) {\n      if (der & 1) producto ^= izq;\n      izq = (izq << 1) ^ ((izq & 0x80) ? 0x11d : 0);\n    }\n    return producto;\n  }\n  var generador = [1];\n  var raiz = 1;\n  for (var g = 0; g < 20; g++) {\n    var siguiente = new Array(generador.length + 1).fill(0);\n    for (var idx = 0; idx < generador.length; idx++) {\n      siguiente[idx] ^= generador[idx];\n      siguiente[idx + 1] ^= multiplicar(generador[idx], raiz);\n    }\n    generador = siguiente;\n    raiz = multiplicar(raiz, 2);\n  }\n  var resto = datos.concat(new Array(20).fill(0));\n  for (var r = 0; r < datos.length; r++) {\n    var factor = resto[r];\n    for (var idx2 = 0; idx2 < generador.length; idx2++) {\n      resto[r + idx2] ^= multiplicar(factor, generador[idx2]);\n    }\n  }\n  var codewords = datos.concat(resto.slice(datos.length));\n\n  var tamano = 33;\n  var matriz = [];\n  for (var y0 = 0; y0 < tamano; y0++) matriz.push(new Array(tamano).fill(null));\n  function marcar(x, y, valor) { matriz[y][x] = Boolean(valor); }\n\n  for (var i3 = 0; i3 < tamano; i3++) {\n    marcar(i3, 6, i3 % 2 === 0);\n    marcar(6, i3, i3 % 2 === 0);\n  }\n  var centros = [[3, 3], [tamano - 4, 3], [3, tamano - 4]];\n  for (var c = 0; c < centros.length; c++) {\n    var cx = centros[c][0];\n    var cy = centros[c][1];\n    for (var dy = -4; dy <= 4; dy++) {\n      for (var dx = -4; dx <= 4; dx++) {\n        var x = cx + dx;\n        var y = cy + dy;\n        var distancia = Math.max(Math.abs(dx), Math.abs(dy));\n        if (x >= 0 && y >= 0 && x < tamano && y < tamano) marcar(x, y, distancia !== 2 && distancia !== 4);\n      }\n    }\n  }\n  for (var dy2 = -2; dy2 <= 2; dy2++) {\n    for (var dx2 = -2; dx2 <= 2; dx2++) {\n      marcar(26 + dx2, 26 + dy2, Math.max(Math.abs(dx2), Math.abs(dy2)) !== 1);\n    }\n  }\n\n  function bitFormato(indice) { return (0x77c4 >>> indice) & 1; }\n  for (var f = 0; f <= 5; f++) marcar(8, f, bitFormato(f));\n  marcar(8, 7, bitFormato(6));\n  marcar(8, 8, bitFormato(7));\n  marcar(7, 8, bitFormato(8));\n  for (var f2 = 9; f2 < 15; f2++) marcar(14 - f2, 8, bitFormato(f2));\n  for (var f3 = 0; f3 < 8; f3++) marcar(tamano - 1 - f3, 8, bitFormato(f3));\n  for (var f4 = 8; f4 < 15; f4++) marcar(8, tamano - 15 + f4, bitFormato(f4));\n  marcar(8, tamano - 8, true);\n\n  var posicion = 0;\n  var subiendo = true;\n  for (var der = tamano - 1; der >= 1; der -= 2) {\n    if (der === 6) der--;\n    for (var fila = 0; fila < tamano; fila++) {\n      var y2 = subiendo ? tamano - 1 - fila : fila;\n      var columnas = [der, der - 1];\n      for (var cc = 0; cc < columnas.length; cc++) {\n        var x2 = columnas[cc];\n        if (matriz[y2][x2] !== null) continue;\n        var bit = (codewords[posicion >> 3] >>> (7 - (posicion & 7))) & 1;\n        marcar(x2, y2, bit ^ Number((x2 + y2) % 2 === 0));\n        posicion++;\n      }\n    }\n    subiendo = !subiendo;\n  }\n\n  var camino = '';\n  for (var yy = 0; yy < tamano; yy++) {\n    for (var xx = 0; xx < tamano; xx++) {\n      if (matriz[yy][xx]) camino += 'M' + (xx + 4) + ' ' + (yy + 4) + 'h1v1h-1z';\n    }\n  }\n  return '<svg class=\"qr\" viewBox=\"0 0 41 41\" role=\"img\" aria-label=\"Código QR de la práctica\" ' +\n    'shape-rendering=\"crispEdges\"><rect width=\"41\" height=\"41\" fill=\"white\"/><path d=\"' + camino + '\"/></svg>';\n}\n\nfunction clientePractica() {\n  var config = JSON.parse(document.getElementById('config').textContent);\n  var base = config.base;\n  var codigo = config.codigo;\n  function porId(id) { return document.getElementById(id); }\n  var mensajes = porId('messages');\n  var login = porId('login');\n  var ejercicio = porId('exercise');\n  var intentos = porId('attempts');\n  var respuesta = porId('respuesta');\n  var razon = porId('razon');\n  var lista = porId('numero_lista');\n  var claveAlmacen = 'mock-practica-lista-' + codigo;\n  var sesion;\n  var estado;\n  var enviando = false;\n  var sintesisActiva = false;\n\n  function uuid() {\n    var bytes = crypto.getRandomValues(new Uint8Array(16));\n    bytes[6] = (bytes[6] & 15) | 64;\n    bytes[8] = (bytes[8] & 63) | 128;\n    var hex = Array.from(bytes, function (byte) { return byte.toString(16).padStart(2, '0'); }).join('');\n    return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');\n  }\n\n  function hablar(texto) {\n    if (!sintesisActiva || !texto || typeof speechSynthesis === 'undefined') return;\n    try {\n      speechSynthesis.cancel();\n      var enunciado = new SpeechSynthesisUtterance(texto);\n      enunciado.lang = 'es';\n      speechSynthesis.speak(enunciado);\n    } catch (error) { /* síntesis no disponible en este navegador */ }\n  }\n\n  async function pedir(ruta, cuerpo) {\n    var headers = { Accept: 'application/json' };\n    if (sesion) headers.Authorization = 'Bearer ' + sesion;\n    var opciones = { headers: headers };\n    if (cuerpo) {\n      opciones.method = 'POST';\n      opciones.body = JSON.stringify(cuerpo);\n      headers['Content-Type'] = 'application/json';\n      headers['Idempotency-Key'] = uuid();\n    }\n    var reintentos = ruta === '/intento' ? 1 : 0;\n    for (var intento = 0; intento <= reintentos; intento++) {\n      var resultado;\n      var json;\n      try {\n        resultado = await fetch(base + ruta, Object.assign({}, opciones,\n          { signal: AbortSignal.timeout(ruta === '/intento' ? 3000 : 5000) }));\n        json = await resultado.json();\n      } catch (error) {\n        if (intento < reintentos) continue;\n        throw new Error('El servidor no confirmó la operación. Consulta tu estado o vuelve a ingresar.');\n      }\n      if (resultado.ok) return json;\n      if ([503, 504].indexOf(resultado.status) !== -1 && intento < reintentos) continue;\n      var problema = new Error((json.error && json.error.mensaje) || 'La operación falló.');\n      problema.code = json.error && json.error.codigo;\n      throw problema;\n    }\n  }\n\n  function render(siguiente, solucion) {\n    estado = siguiente;\n    login.hidden = true;\n    ejercicio.hidden = false;\n    porId('progress').textContent = estado.items_terminados + ' de ' + estado.items_asignados + ' ejercicios terminados.';\n    porId('solution').textContent = solucion || '';\n    porId('hint').textContent = estado.pista ? ('Pista ' + estado.pista.nivel + '. ' + estado.pista.texto) : '';\n    var actual = estado.actual;\n    intentos.hidden = !actual;\n    var enunciadoItem = actual ? actual.enunciado : 'Práctica terminada';\n    var enunciadoPaso = actual ? actual.paso.enunciado : '';\n    porId('item').textContent = enunciadoItem;\n    porId('question').textContent = enunciadoPaso;\n    var lectura = porId('reading');\n    lectura.replaceChildren();\n    if (actual && actual.texto) {\n      // CONTRACTS.md: \"la segunda pista... resalta el párrafo pertinente\" (parrafo_ref es\n      // 1-based: 1 = primer párrafo). Cada párrafo es su propio <p> para poder resaltar solo uno.\n      var resaltado = estado.pista ? estado.pista.parrafo_ref : null;\n      actual.texto.parrafos.forEach(function (parrafo, indice) {\n        var elemento = document.createElement('p');\n        elemento.textContent = parrafo;\n        if (resaltado === indice + 1) elemento.className = 'parrafo-resaltado';\n        lectura.appendChild(elemento);\n      });\n    }\n    if (estado.adaptaciones) {\n      document.documentElement.toggleAttribute('data-letra-grande', Boolean(estado.adaptaciones.letra_grande));\n      document.documentElement.toggleAttribute('data-alto-contraste', Boolean(estado.adaptaciones.alto_contraste));\n      sintesisActiva = Boolean(estado.adaptaciones.voz);\n    }\n    if (actual && solucion === undefined) hablar(enunciadoPaso);\n    else if (solucion) hablar(solucion);\n    if (!actual) return;\n\n    razon.replaceChildren(new Option('Selecciona una razón', ''));\n    for (var i = 0; i < actual.paso.razones.length; i++) {\n      razon.add(new Option(actual.paso.razones[i].texto, actual.paso.razones[i].id));\n    }\n    respuesta.value = '';\n    porId('help').hidden = estado.modo !== 'practica' || estado.fase !== 'paso';\n    porId('otra_pista').hidden = !estado.pista || estado.pista.nivel >= 3;\n    porId('ver_solucion').hidden = (estado.pista && estado.pista.nivel) !== 3;\n  }\n\n  async function entrar() {\n    if (enviando) return;\n    enviando = true;\n    mensajes.textContent = '';\n    try {\n      var resultado = await pedir('/sesion', { codigo: codigo, numero_lista: Number(lista.value), origen: 'clase' });\n      sesion = resultado.sesion;\n      try { sessionStorage.setItem(claveAlmacen, lista.value); } catch (error) { /* el reingreso manual sigue disponible */ }\n      render(resultado.estado);\n    } catch (error) {\n      mensajes.textContent = error.message;\n    } finally {\n      enviando = false;\n    }\n  }\n\n  async function actuar(accion) {\n    if (enviando || !estado || !estado.actual) return;\n    enviando = true;\n    mensajes.textContent = '';\n    try {\n      var cuerpo = { paso_id: estado.actual.paso.paso_id, revision: estado.revision, accion: accion };\n      if (accion === 'responder') {\n        cuerpo.respuesta = respuesta.value;\n        cuerpo.razon = razon.value;\n      }\n      var resultado = await pedir('/intento', cuerpo);\n      render(resultado.estado, resultado.solucion);\n      if (resultado.correcta === false && !resultado.pista && estado.modo === 'practica') {\n        mensajes.textContent = 'Revisa tu respuesta.';\n      }\n    } catch (error) {\n      mensajes.textContent = error.message;\n      if (error.code === 'REVISION_OBSOLETA') {\n        try { render(await pedir('/estado')); } catch (recuperacion) {\n          mensajes.textContent = recuperacion.message;\n        }\n      }\n    } finally {\n      enviando = false;\n    }\n  }\n\n  login.addEventListener('submit', function (evento) { evento.preventDefault(); entrar(); });\n  intentos.addEventListener('submit', function (evento) { evento.preventDefault(); actuar('responder'); });\n  var botonesAyuda = porId('help').querySelectorAll('button');\n  for (var h = 0; h < botonesAyuda.length; h++) {\n    botonesAyuda[h].addEventListener('click', function () { actuar(this.id); });\n  }\n  porId('change').addEventListener('click', function () {\n    if (enviando) return;\n    sesion = undefined;\n    estado = undefined;\n    try { sessionStorage.removeItem(claveAlmacen); } catch (error) { /* almacenamiento bloqueado */ }\n    login.hidden = false;\n    ejercicio.hidden = true;\n    mensajes.textContent = '';\n    lista.focus();\n  });\n\n  try { lista.value = sessionStorage.getItem(claveAlmacen) || ''; } catch (error) { /* almacenamiento bloqueado */ }\n  if (lista.value && lista.checkValidity()) entrar();\n}\n\nfunction clientePanel() {\n  var config = JSON.parse(document.getElementById('config').textContent);\n  function porId(id) { return document.getElementById(id); }\n  var actualizando = false;\n  async function actualizar() {\n    if (actualizando) return;\n    actualizando = true;\n    try {\n      var resultado = await fetch(config.url, {\n        headers: { Accept: 'application/json', Authorization: 'Bearer ' + config.token },\n        signal: AbortSignal.timeout(5000),\n      });\n      var panel = await resultado.json();\n      if (!resultado.ok) throw new Error((panel.error && panel.error.mensaje) || 'No se pudo actualizar el panel.');\n      porId('pattern').textContent = panel.con_patron + '/' + panel.practicaron;\n      porId('ce').textContent = panel.datos_insuficientes ? 'Datos insuficientes.' :\n        [panel.ce_id, panel.paso_frecuente ? ('Paso ' + panel.paso_frecuente) : null].filter(Boolean).join(' · ');\n      porId('health').textContent = (panel.salud && panel.salud.semaforo) || '';\n      porId('panel-message').textContent = '';\n    } catch (error) {\n      porId('panel-message').textContent = error.message;\n    } finally {\n      actualizando = false;\n    }\n  }\n  setInterval(actualizar, 5000);\n}\n\nfunction render(vista, modelo, baseURL) {\n  var html = escaparHtml;\n  function enlace(url, etiqueta) { return '<a href=\"' + html(url) + '\">' + html(etiqueta) + '</a>'; }\n\n  if (vista === 'practica') {\n    return plantilla(modelo.modo === 'cierre' ? 'Cierre' : 'Práctica', '' +\n      '<p>Código <strong>' + html(modelo.codigo) + '</strong></p>' +\n      '<p id=\"messages\" aria-live=\"polite\" class=\"error\"></p>' +\n      '<form id=\"login\">' +\n      '<label>Número de lista <input name=\"numero_lista\" id=\"numero_lista\" type=\"number\" min=\"1\" required></label>' +\n      '<button>Ingresar</button></form>' +\n      '<section id=\"exercise\" hidden>' +\n      '<p id=\"progress\"></p><h2 id=\"item\"></h2><div id=\"reading\"></div><p id=\"question\"></p>' +\n      '<p id=\"hint\" class=\"pista\" aria-live=\"polite\"></p><p id=\"solution\" aria-live=\"polite\"></p>' +\n      '<form id=\"attempts\">' +\n      '<label>Respuesta <input id=\"respuesta\" maxlength=\"120\" required autocomplete=\"off\"></label>' +\n      '<label>Razón <select id=\"razon\" required></select></label>' +\n      '<button>Enviar respuesta</button>' +\n      '<div id=\"help\"><button type=\"button\" id=\"otra_pista\">Otra pista</button>' +\n      '<button type=\"button\" id=\"ver_solucion\">Ver solución</button>' +\n      '<button type=\"button\" id=\"finalizar_sin_resolver\">Terminar sin resolver</button></div>' +\n      '</form><button type=\"button\" id=\"change\">Cambiar número de lista</button></section>',\n      { base: baseURL, codigo: modelo.codigo }, clientePractica);\n  }\n\n  if (vista === 'panel') {\n    var sufijo = '?token=' + encodeURIComponent(modelo.token);\n    var rutaClase = '/' + encodeURIComponent(modelo.clase_id);\n    var explicacion = modelo.datos_insuficientes ? 'Datos insuficientes.' :\n      [modelo.ce_id, modelo.paso_frecuente ? ('Paso ' + modelo.paso_frecuente) : null].filter(Boolean).join(' · ');\n    return plantilla('Panel docente', '' +\n      (modelo.datos_ficticios ? '<p>Datos ficticios</p>' : '') +\n      '<p><strong id=\"pattern\">' + html(modelo.con_patron) + '/' + html(modelo.practicaron) + '</strong> estudiantes con patrón</p>' +\n      '<p id=\"ce\">' + html(explicacion) + '</p><p>Estado de los servicios <strong id=\"health\">' + html(modelo.salud && modelo.salud.semaforo) + '</strong></p>' +\n      '<p id=\"panel-message\" aria-live=\"polite\" class=\"error\"></p>' +\n      '<p>' + enlace(baseURL + '/papel' + rutaClase + sufijo + '&forma=A', 'Ver hoja A') + '</p>' +\n      '<p>' + enlace(baseURL + '/papel' + rutaClase + sufijo + '&forma=B', 'Ver hoja B') + '</p>' +\n      (modelo.actividad ? '<p>' + enlace(baseURL + '/revision/' + encodeURIComponent(modelo.actividad.actividad_id) + sufijo, 'Ver refuerzo') + '</p>' : ''),\n      { url: baseURL + '/panel' + rutaClase, token: modelo.token }, clientePanel);\n  }\n\n  if (vista === 'papel') {\n    var items = modelo.items.map(function (item) {\n      return '<section><h2>' + html(item.enunciado) + '</h2><ol>' +\n        item.pasos.map(function (paso) {\n          return '<li>' + html(paso.enunciado) + '<p>Respuesta y razón ____________________</p></li>';\n        }).join('') + '</ol></section>';\n    }).join('');\n    return plantilla('Hoja de práctica ' + modelo.forma, '' +\n      '<button class=\"no-print\" onclick=\"print()\">Imprimir</button>' +\n      (modelo.texto ? '<h2>' + html(modelo.texto.titulo) + '</h2>' +\n        modelo.texto.parrafos.map(function (p) { return '<p>' + html(p) + '</p>'; }).join('') : '') +\n      items);\n  }\n\n  if (vista === 'revision') {\n    return plantilla('Revisión del refuerzo', '' +\n      '<p>' + html(modelo.estado) + ' · ' + html(modelo.origen) + ' · ' + html(modelo.fuente) + '</p>' +\n      '<h2>' + html(modelo.contenido.titulo) + '</h2><p>' + html(modelo.contenido.objetivo) + '</p>' +\n      '<p>' + html(modelo.contenido.minutos) + ' minutos · ' + html(modelo.contenido.materiales.join(', ')) + '</p>' +\n      '<ol>' + modelo.contenido.pasos.map(function (p) { return '<li>' + html(p) + '</li>'; }).join('') + '</ol>' +\n      '<p>' + html(modelo.contenido.pregunta_cierre) + '</p>');\n  }\n\n  if (vista === 'proyeccion') {\n    return plantilla('Cierre de la práctica', '' +\n      '<p class=\"code\">' + html(modelo.codigo) + '</p>' +\n      '<p>' + enlace(modelo.practica_url, modelo.practica_url) + '</p>' +\n      '<p>Cierra a las <time datetime=\"' + html(modelo.cierra_en) + '\">' + html(modelo.cierra_en) + '</time>.</p>' +\n      qr(modelo.practica_url));\n  }\n\n  throw new Error('Vista desconocida: ' + vista);\n}\n\n\nconst w = nw($('GET /proyeccion').first().json);\nconst r = $json.resultado;\nif (!r || !r.ok) return [{ json: quiereHtml(w) && r ? errorHtml(r) : desdeApi(r) }];\nconst m = { codigo: r.cuerpo.codigo, practica_url: BASE + '/p/' + r.cuerpo.codigo, cierra_en: r.cuerpo.cierra_en };\nreturn [{ json: quiereHtml(w) ? { status: 200, tipo: HTML_T, cuerpo: render('proyeccion', { ...m, token: tokenDocente(w) }, BASE) } : json(200, m) }];\n"
+      }
+    },
+    {
+      "id": "96a9dfa5-b7a9-43db-864e-ddc4c1410b6e",
+      "name": "Cada minuto",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "de021664-f45c-4e35-821e-844aa1712f96",
+      "name": "Barrido · entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const BASE = \"http://127.0.0.1:5678/webhook\";\nconst INTERNO = \"http://127.0.0.1:5678\";\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\nreturn [{ json: api('barrer_cierres', 'sistema', null, {}) }];\n"
+      }
+    },
+    {
+      "id": "12ee50aa-d557-4f46-8b18-aaa68c6d4417",
+      "name": "Barrer vencidos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        520,
+        600
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "PG caído": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /cierre": {
+      "main": [
+        [
+          {
+            "node": "POST /cierre · SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /cierre · SQL": {
+      "main": [
+        [
+          {
+            "node": "POST /cierre · salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST /cierre · salida": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /proyeccion": {
+      "main": [
+        [
+          {
+            "node": "GET /proyeccion · SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /proyeccion · SQL": {
+      "main": [
+        [
+          {
+            "node": "GET /proyeccion · salida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "PG caído",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GET /proyeccion · salida": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada minuto": {
+      "main": [
+        [
+          {
+            "node": "Barrido · entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Barrido · entrada": {
+      "main": [
+        [
+          {
+            "node": "Barrer vencidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "TrackBSaludW6001"
+  }
+}

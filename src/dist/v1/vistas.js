@@ -29,6 +29,7 @@ function plantilla(titulo, marcado, config, script) {
     '  .code{font-size:3rem;letter-spacing:.12em;font-weight:bold}\n' +
     '  .qr{display:block;width:min(15rem,100%);height:auto}\n' +
     '  .pista{border-left:.25rem solid #164d9a;padding-left:.75rem}\n' +
+    '  .parrafo-resaltado{background:#fff3b0;padding:.25rem .5rem;border-radius:.25rem}\n' +
     '  .error{color:#9e2020}\n' +
     '  .voz{background:none;border:1px solid #164d9a;border-radius:.3rem}\n' +
     '  [data-alto-contraste] body{background:#000;color:#fff}\n' +
@@ -237,7 +238,19 @@ function clientePractica() {
     var enunciadoPaso = actual ? actual.paso.enunciado : '';
     porId('item').textContent = enunciadoItem;
     porId('question').textContent = enunciadoPaso;
-    porId('reading').textContent = (actual && actual.texto) ? actual.texto.parrafos.join('\n') : '';
+    var lectura = porId('reading');
+    lectura.replaceChildren();
+    if (actual && actual.texto) {
+      // CONTRACTS.md: "la segunda pista... resalta el párrafo pertinente" (parrafo_ref es
+      // 1-based: 1 = primer párrafo). Cada párrafo es su propio <p> para poder resaltar solo uno.
+      var resaltado = estado.pista ? estado.pista.parrafo_ref : null;
+      actual.texto.parrafos.forEach(function (parrafo, indice) {
+        var elemento = document.createElement('p');
+        elemento.textContent = parrafo;
+        if (resaltado === indice + 1) elemento.className = 'parrafo-resaltado';
+        lectura.appendChild(elemento);
+      });
+    }
     if (estado.adaptaciones) {
       document.documentElement.toggleAttribute('data-letra-grande', Boolean(estado.adaptaciones.letra_grande));
       document.documentElement.toggleAttribute('data-alto-contraste', Boolean(estado.adaptaciones.alto_contraste));
@@ -361,7 +374,7 @@ function render(vista, modelo, baseURL) {
       '<label>Número de lista <input name="numero_lista" id="numero_lista" type="number" min="1" required></label>' +
       '<button>Ingresar</button></form>' +
       '<section id="exercise" hidden>' +
-      '<p id="progress"></p><h2 id="item"></h2><p id="reading"></p><p id="question"></p>' +
+      '<p id="progress"></p><h2 id="item"></h2><div id="reading"></div><p id="question"></p>' +
       '<p id="hint" class="pista" aria-live="polite"></p><p id="solution" aria-live="polite"></p>' +
       '<form id="attempts">' +
       '<label>Respuesta <input id="respuesta" maxlength="120" required autocomplete="off"></label>' +

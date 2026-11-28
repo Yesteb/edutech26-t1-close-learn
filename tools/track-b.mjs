@@ -114,6 +114,10 @@ export function renderWorkflows(config, bundle) {
     ['__N8N_INTERNO__', JSON.stringify(config.n8nInterno ?? 'http://127.0.0.1:5678')],
     ['__OLLAMA_MODEL__', JSON.stringify(model)],
     ['__OLLAMA_ORIGIN__', config.ollamaOrigin],
+    // El formulario docente (W1) valida este código dentro del propio flujo en vez de un
+    // diálogo nativo de Basic Auth (mejor usabilidad para quien no es programador); la
+    // credencial HTTP Basic sigue protegiendo los endpoints JSON de instalación (POST /clases).
+    ['__INSTALACION_PASSWORD__', JSON.stringify(config.installation.password)],
     ['/*__PAQUETE_MOTOR__*/', '\n' + bundle.files['motor.js'].toString('utf8') + '\n'],
     ['/*__PAQUETE_VISTAS__*/', '\n' + bundle.files['vistas.js'].toString('utf8') + '\n'],
     ['/*__PAQUETE_P1__*/', '\n' + bundle.files['p1.js'].toString('utf8') + '\n'],
@@ -126,7 +130,7 @@ export function renderWorkflows(config, bundle) {
   };
   const workflows = workflowFiles.map((name) => sustituir(JSON.parse(read('n8n', name))));
   const texto = JSON.stringify(workflows);
-  const pendiente = /__(?:WEBHOOK_BASE|N8N_INTERNO|OLLAMA_MODEL|OLLAMA_ORIGIN|PAQUETE_[A-Z]+)__/.exec(texto);
+  const pendiente = /__(?:WEBHOOK_BASE|N8N_INTERNO|OLLAMA_MODEL|OLLAMA_ORIGIN|INSTALACION_PASSWORD|PAQUETE_[A-Z]+)__/.exec(texto);
   if (pendiente) throw new Error('Marcador sin ensamblar en los workflows: ' + pendiente[0]);
   if (config.profile === 'real' && /ollama-mock|127\.0\.0\.1:15678/.test(texto)) {
     throw new Error('Un workflow del perfil real referencia un doble de prueba.');

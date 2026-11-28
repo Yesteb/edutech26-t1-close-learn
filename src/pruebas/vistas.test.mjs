@@ -59,3 +59,14 @@ test('el script de cliente embebido en "practica" y "panel" es JavaScript válid
     assert.doesNotThrow(() => new Function(match[1]), `el cuerpo del cliente de ${vista} debe ser JS sintácticamente válido`);
   }
 });
+
+test('T-12: el cliente de práctica resalta el párrafo referenciado por la pista (parrafo_ref 1-based)', () => {
+  const html = render('practica', { codigo: 'K7M3A', area: 'Lengua', modo: 'practica', abierta: true },
+    'http://127.0.0.1:15678/webhook');
+  const match = /<script>\(([\s\S]+)\)\(\);<\/script>/.exec(html);
+  const cuerpo = match[1];
+  assert.match(cuerpo, /parrafo-resaltado/);
+  assert.match(cuerpo, /resaltado === indice \+ 1/, 'parrafo_ref es 1-based: debe compararse contra índice+1, no el índice crudo');
+  assert.doesNotMatch(cuerpo, /\.textContent = \(actual && actual\.texto\)/,
+    'el texto ya no debe volcarse como un solo bloque de texto plano, debe permitir resaltar un párrafo');
+});

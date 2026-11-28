@@ -120,6 +120,6 @@ test('el loader del banco rechaza, en una sola transacción, referencias rotas, 
   assert.throws(() => validarBanco(roto(b => {
     b.pasos.find(p => p.paso_id === 'A1-P1').tolerancia.reglas_ce.push({ respuesta: 'x', razon_id: null, ce_id: 'CE-NO-EXISTE' });
   })), /CE inexistente/);
-  assert.throws(() => validarBanco(roto(b => { b.items.find(i => i.item_id === 'G-A1').gemelo_de = 'A9'; })), /gemelo_de inexistente/);
+  assert.throws(() => validarBanco(roto(b => { b.items.find(i => i.item_id === 'A1-G').gemelo_de = 'A9'; })), /gemelo_de inexistente/);
   assert.doesNotThrow(() => validarBanco(banco.banco), 'el banco real embarcado debe seguir siendo válido');
 });
