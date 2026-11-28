@@ -1,0 +1,308 @@
+{
+  "id": "TrackBSwLlm00001",
+  "name": "SW-LLM · Ollama",
+  "nodes": [
+    {
+      "id": "5b6355a4-40d0-49e1-8334-1a4b42f74548",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "981f5115-1507-4cc0-8fc6-c03d8b1546ca",
+      "name": "Inicio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const e = $json;\nreturn [{ json: { system: e.system, user: e.user, schema: e.schema, contexto: e.contexto, base: e.base,\n  t0: typeof e.t0 === 'number' ? e.t0 : Date.now(), intento: 1, correccion: null } }];\n"
+      }
+    },
+    {
+      "id": "1b04037e-a073-4731-8fb6-c782d9593a38",
+      "name": "Preparar llamada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const PRESUPUESTO_MS = 55000;   // CONTRACTS §8: toda la inferencia\nconst MAX_HTTP_MS = 90000;      // SDD: timeout técnico de cada HTTP\nconst s = $json;\nconst restante = PRESUPUESTO_MS - (Date.now() - s.t0);\nconst user = s.correccion ? s.user + '\\n\\nTu respuesta anterior falló por: ' + s.correccion + ' Devuelve SOLO el JSON.' : s.user;\nreturn [{ json: { ...s, timeout_ms: Math.max(1000, Math.min(MAX_HTTP_MS, restante)), agotado: restante < 1500,\n  peticion: { model: __OLLAMA_MODEL__, messages: [{ role: 'system', content: s.system }, { role: 'user', content: user }],\n    format: s.schema, stream: false, think: false, keep_alive: '30m',\n    options: { temperature: 0.2, num_ctx: 4096, num_predict: 500, seed: 42 } } } }];\n"
+      }
+    },
+    {
+      "id": "5ac37bed-6c5b-4ec2-8719-6575245f560a",
+      "name": "Ollama /api/chat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "__OLLAMA_ORIGIN__/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.peticion) }}",
+        "options": {
+          "timeout": "={{ $json.timeout_ms }}",
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ba8b4568-35c1-4b78-8de2-66fd74329757",
+      "name": "Validar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "parameters": {
+        "jsCode": "/*__PAQUETE_P1__*/\nconst s = $('Preparar llamada').first().json;\nconst r = $json;\nconst fin = (ok, codigo, data, errores) => [{ json: { reintentar: false, ok, codigo, data, errores, intentos: s.intento, latencia_ms: Date.now() - s.t0, contexto: s.contexto, base: s.base } }];\nif (r.statusCode === 404) return fin(false, 'MODELO_AUSENTE', null, ['Modelo no instalado en Ollama.']);\nif (r.statusCode !== 200) return fin(false, 'PC2_SIN_RED', null, ['Ollama respondió ' + r.statusCode + '.']);\nlet data = null; let errores = [];\nconst b = typeof r.body === 'string' ? (() => { try { return JSON.parse(r.body); } catch (e) { return null; } })() : r.body;\nif (!b || b.done !== true || !b.message || typeof b.message.content !== 'string') errores = ['Respuesta de Ollama incompleta.'];\nelse { try { data = JSON.parse(b.message.content); } catch (e) { errores = ['El contenido no es JSON válido.']; } }\nconst codigo = data ? 'E1_INVALIDO' : 'JSON_INVALIDO';\nif (data) { const v = validarE1(data, s.contexto, s.base); if (v.ok) return fin(true, 'IA_OK', data, []); errores = v.errores; }\nconst restante = 55000 - (Date.now() - s.t0);\nif (s.intento < 3 && restante > 3000) {\n  return [{ json: { reintentar: true, system: s.system, user: s.user, schema: s.schema, contexto: s.contexto, base: s.base,\n    t0: s.t0, intento: s.intento + 1, correccion: errores.join(' ') } }];\n}\nreturn fin(false, restante > 3000 ? codigo : 'PRESUPUESTO_AGOTADO', null, errores);\n"
+      }
+    },
+    {
+      "id": "7972aa91-30cc-47d1-83be-3fd0d3fbfef7",
+      "name": "Fallo de transporte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const s = $('Preparar llamada').first().json;\nconst m = JSON.stringify($json.error || $json).toLowerCase();\nconst codigo = /timeout|timed out|etimedout|econnaborted|aborted/.test(m) ? 'OLLAMA_TIMEOUT' : 'PC2_SIN_RED';\nreturn [{ json: { reintentar: false, ok: false, codigo, data: null, errores: [codigo], intentos: s.intento, latencia_ms: Date.now() - s.t0 } }];\n"
+      }
+    },
+    {
+      "id": "a979e19f-cda5-428f-8a42-caa7c80f3b04",
+      "name": "¿Reintentar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1300,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9e222c60-8b50-4a94-8963-119f1544ecd9",
+              "leftValue": "={{ $json.reintentar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e89a308f-6f68-46ba-843c-d5b3a171af20",
+      "name": "Registro técnico",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const BASE = __WEBHOOK_BASE__;\nconst INTERNO = __N8N_INTERNO__;\nconst JSON_T = 'application/json; charset=utf-8';\nconst HTML_T = 'text/html; charset=utf-8';\nfunction json(status, cuerpo) { return { status, tipo: JSON_T, cuerpo: JSON.stringify(cuerpo) }; }\nfunction fallo(status, codigo, mensaje, reintentable = false) { return json(status, { error: { codigo, mensaje, reintentable } }); }\nfunction desdeApi(r, exito) {\n  if (!r || typeof r !== 'object' || typeof r.status !== 'number') return fallo(503, 'PG_ERROR', 'Respuesta inválida de la base.', true);\n  if (!r.ok) return json(r.status, r.cuerpo);\n  return exito ? exito(r.cuerpo, r.status) : json(r.status, r.cuerpo);\n}\n// El sandbox del task runner de n8n no expone URL ni crypto: utilidades propias.\nfunction uuidLocal() {\n  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));\n  h[12] = '4'; h[16] = '89ab'[Math.floor(Math.random() * 4)];\n  return h.slice(0, 8).join('') + '-' + h.slice(8, 12).join('') + '-' + h.slice(12, 16).join('') + '-' + h.slice(16, 20).join('') + '-' + h.slice(20).join('');\n}\nfunction aInterno(url) { return String(url).replace(/^https?:\\/\\/[^/]+/i, INTERNO); }\nfunction nw(x) {\n  if (!x || !x.params) return x;\n  const params = {};\n  for (const [k, v] of Object.entries(x.params)) params[k.replace(/__.*$/, '')] = v;\n  return { ...x, params };\n}\nfunction cabecera(w, nombre) { return (w && w.headers && w.headers[nombre]) || null; }\nfunction bearer(w) { const m = /^Bearer\\s+(\\S+)$/i.exec(cabecera(w, 'authorization') || ''); return m ? m[1] : null; }\nfunction tokenDocente(w) { return bearer(w) || (w && w.query && typeof w.query.token === 'string' ? w.query.token : null); }\nfunction quiereHtml(w) { return !/application\\/json/i.test(cabecera(w, 'accept') || ''); }\nfunction cuerpo(w) { return w && w.body !== undefined ? w.body : {}; }\nfunction clave(w) { return cabecera(w, 'idempotency-key'); }\nfunction api(op, rol, credencial, p) { return { api: { op, rol, credencial: credencial || null, p: p || {} } }; }\nfunction errorHtml(r) {\n  const e = (r && r.cuerpo && r.cuerpo.error) || { mensaje: 'Error.' };\n  const t = String(e.mensaje).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);\n  return { status: r.status, tipo: HTML_T, cuerpo: '<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><p>' + t + '</p></html>' };\n}\n\nconst r = $json;\nreturn [{ json: { resultado_llm: r, ...api('log_llm', 'sistema', null, { workflow: 'SW-LLM', tarea: 'refuerzo_p1', latencia_ms: r.latencia_ms, intentos: r.intentos, codigo: r.codigo }) } }];\n"
+      }
+    },
+    {
+      "id": "ffcc57de-7fae-4ad2-8eed-952254cf12b4",
+      "name": "log_llm",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1820,
+        200
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT app.api_web($1::jsonb) AS resultado",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify($json.api) }}",
+          "connectionTimeout": 3
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "TrackBPostgres01",
+          "name": "Track B · PostgreSQL"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "753abe1d-4179-49c9-802b-a0713d90aca0",
+      "name": "Resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        200
+      ],
+      "parameters": {
+        "jsCode": "const v = $('Registro técnico').first().json.resultado_llm;\nreturn [{ json: { ok: v.ok === true, data: v.ok ? v.data : null, errores: v.errores || [], codigo: v.codigo, intentos: v.intentos, latencia_ms: v.latencia_ms } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Inicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inicio": {
+      "main": [
+        [
+          {
+            "node": "Preparar llamada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar llamada": {
+      "main": [
+        [
+          {
+            "node": "Ollama /api/chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama /api/chat": {
+      "main": [
+        [
+          {
+            "node": "Validar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallo de transporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar": {
+      "main": [
+        [
+          {
+            "node": "¿Reintentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallo de transporte": {
+      "main": [
+        [
+          {
+            "node": "¿Reintentar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Reintentar?": {
+      "main": [
+        [
+          {
+            "node": "Preparar llamada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registro técnico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro técnico": {
+      "main": [
+        [
+          {
+            "node": "log_llm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "log_llm": {
+      "main": [
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "TrackBSaludW6001"
+  }
+}

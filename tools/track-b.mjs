@@ -9,10 +9,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const model = 'qwen3:4b-instruct-2507-q4_K_M';
 const packageFiles = ['banco.json', 'motor.js', 'vistas.js', 'p1.js'];
-const healthId = 'TrackBSaludW6001';
-const packageId = 'TrackBPaqueteABI';
+// Orden de publicación: W6 (Error Workflow) y SW-LLM antes que los flujos que los usan.
+const workflowFiles = ['w6-salud.json', 'sw-llm.json', 'w1-asignar.json', 'w2-practica.json', 'w3-panel.json',
+  'w4-refuerzo.json', 'w5-cierre.json'];
 const postgresCredential = { id: 'TrackBPostgres01', name: 'Track B · PostgreSQL' };
 const installationCredential = { id: 'TrackBBasicAuth1', name: 'Track B · Instalación docente' };
+const postgresImage = 'postgres:16.14-bookworm';
+const n8nVersion = '2.25.7';
 
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -63,7 +66,8 @@ function configuration(profile) {
   const user = required('INSTALACION_USUARIO');
   if (user.includes(':')) throw new Error('INSTALACION_USUARIO no puede contener dos puntos.');
   required('N8N_ENCRYPTION_KEY');
-  required('SAL');
+  const sal = required('SAL');
+  if (sal.length < 32) throw new Error('SAL debe tener al menos 32 caracteres aleatorios.');
   const hostPort = Number(process.env.TRACK_B_HOST_PORT ?? 5678);
   if (!Number.isInteger(hostPort) || hostPort < 1 || hostPort > 65535) {
     throw new Error('TRACK_B_HOST_PORT debe ser un puerto válido.');
@@ -73,7 +77,7 @@ function configuration(profile) {
   return {
     profile, envFile, webhookOrigin: webhook.origin + '/', webhookBase: webhook.href, ollamaOrigin,
     localN8n: 'http://' + smokeHost + ':' + hostPort + '/webhook',
-    pg, installation: { user, password },
+    pg, sal, installation: { user, password },
     output: path.join(root, '.track-b', profile),
     source: path.join(root, profile === 'mock' ? 'tools/fixtures/paquete-v1' : 'src/dist/v1'),
   };
@@ -102,27 +106,32 @@ function loadPackage(directory, profile) {
   return { manifestBytes, files, banco, digest: sha256(manifestBytes) };
 }
 
-function renderWorkflows(config, bundle) {
-  const health = JSON.parse(read('n8n', 'w6-salud.json'));
-  health.nodes.find(({ name }) => name === 'Sonda Ollama').parameters.url = config.ollamaOrigin + '/api/tags';
-  const state = health.nodes.find(({ name }) => name === 'Estado');
-  state.parameters.jsCode = state.parameters.jsCode.replace('__OLLAMA_MODEL__', JSON.stringify(model));
-
-  const pedagogy = JSON.parse(read('n8n', 'paquete-abi.json'));
-  const code = pedagogy.nodes.find(({ name }) => name === 'Funciones del paquete');
-  code.parameters.jsCode = ['motor.js', 'vistas.js', 'p1.js'].map((name) => bundle.files[name].toString('utf8')).join('\n\n') + `
-// Estas funciones se insertan al ensamblar. El input aporta únicamente datos.
-return $input.all().map(({ json }) => {
-  switch (json.operacion) {
-    case 'calificar': return { json: calificar(json.paso, json.respuesta, json.razon) };
-    case 'render': return { json: { html: render(json.vista, json.modelo, __WEBHOOK_BASE__) } };
-    case 'construirP1': return { json: construirP1(json.contexto, json.base) };
-    case 'validarE1': return { json: validarE1(json.data, json.contexto, json.base) };
-    default: throw new Error('Operación ABI desconocida.');
+// Ensambla las fuentes n8n/*.json: URL base, origen interno, Ollama del perfil y, al final, el JS puro del
+// paquete ABI v1 dentro de los nodos Code (CONTRACTS §3). Falla si queda algún marcador sin sustituir.
+export function renderWorkflows(config, bundle) {
+  const reemplazos = [
+    ['__WEBHOOK_BASE__', JSON.stringify(config.webhookBase)],
+    ['__N8N_INTERNO__', JSON.stringify(config.n8nInterno ?? 'http://127.0.0.1:5678')],
+    ['__OLLAMA_MODEL__', JSON.stringify(model)],
+    ['__OLLAMA_ORIGIN__', config.ollamaOrigin],
+    ['/*__PAQUETE_MOTOR__*/', '\n' + bundle.files['motor.js'].toString('utf8') + '\n'],
+    ['/*__PAQUETE_VISTAS__*/', '\n' + bundle.files['vistas.js'].toString('utf8') + '\n'],
+    ['/*__PAQUETE_P1__*/', '\n' + bundle.files['p1.js'].toString('utf8') + '\n'],
+  ];
+  const sustituir = (valor) => {
+    if (typeof valor === 'string') return reemplazos.reduce((texto, [marca, nuevo]) => texto.split(marca).join(nuevo), valor);
+    if (Array.isArray(valor)) return valor.map(sustituir);
+    if (valor && typeof valor === 'object') return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, sustituir(v)]));
+    return valor;
+  };
+  const workflows = workflowFiles.map((name) => sustituir(JSON.parse(read('n8n', name))));
+  const texto = JSON.stringify(workflows);
+  const pendiente = /__(?:WEBHOOK_BASE|N8N_INTERNO|OLLAMA_MODEL|OLLAMA_ORIGIN|PAQUETE_[A-Z]+)__/.exec(texto);
+  if (pendiente) throw new Error('Marcador sin ensamblar en los workflows: ' + pendiente[0]);
+  if (config.profile === 'real' && /ollama-mock|127\.0\.0\.1:15678/.test(texto)) {
+    throw new Error('Un workflow del perfil real referencia un doble de prueba.');
   }
-});
-`.replace('__WEBHOOK_BASE__', JSON.stringify(config.webhookBase));
-  return [health, pedagogy];
+  return workflows;
 }
 
 function prepare(config) {
@@ -135,6 +144,15 @@ function prepare(config) {
   for (const [name, bytes] of Object.entries(bundle.files)) fs.writeFileSync(path.join(installed, name), bytes);
   fs.writeFileSync(path.join(installed, 'manifest.json'), bundle.manifestBytes);
   fs.writeFileSync(path.join(outputWorkflows, 'track-b.json'), JSON.stringify(workflows, null, 2) + '\n');
+  if (config.profile === 'real') {
+    // Entrega: los siete workflows ensamblados (sin secretos: las credenciales van por ID) + versión y digest.
+    const exportados = path.join(root, 'n8n', 'exportados');
+    fs.mkdirSync(exportados, { recursive: true });
+    workflows.forEach((workflow, index) => fs.writeFileSync(path.join(exportados, workflowFiles[index]), JSON.stringify(workflow, null, 2) + '\n'));
+    fs.writeFileSync(path.join(exportados, 'version.json'), JSON.stringify({ n8n: n8nVersion, paquete_sha256: bundle.digest,
+      workflows: workflows.map(({ id, name }) => ({ id, name })) }, null, 2) + '\n');
+    console.log('Workflows ensamblados archivados en n8n/exportados/.');
+  }
   console.log('Paquete ABI v1 preparado (' + config.profile + '), SHA-256 ' + bundle.digest);
 }
 
@@ -152,12 +170,61 @@ function compose(config, args, { input, quiet = false } = {}) {
   return result.stdout.trim();
 }
 
-function psql(config, input) {
-  return compose(config, ['exec', '-T', 'postgres', 'sh', '-ec',
-    'PGCONNECT_TIMEOUT=3 psql "$DATABASE_URL" -XqAt -v ON_ERROR_STOP=1'], { input, quiet: true });
+// Destino SQL: el Postgres del Compose (por defecto) o una BD externa con --database-url, alcanzada desde
+// un contenedor efímero de la misma imagen (--psql docker) o con el psql instalado (--psql local).
+function sqlTarget(options) {
+  const text = options['database-url'] ?? process.env.TRACK_B_DATABASE_URL;
+  if (!text) return null;
+  const url = new URL(text.replace(/^jdbc:/, ''));
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) || !url.hostname || url.pathname.length < 2) {
+    throw new Error('--database-url debe ser postgresql://usuario:clave@host:puerto/base');
+  }
+  const mode = options.psql ?? 'docker';
+  if (!['docker', 'local'].includes(mode)) throw new Error('--psql debe ser docker o local.');
+  const loopback = ['127.0.0.1', 'localhost', '[::1]', '::1'].includes(url.hostname);
+  return {
+    mode,
+    env: {
+      PGHOST: mode === 'docker' && loopback ? 'host.docker.internal' : url.hostname.replace(/^\[|\]$/g, ''),
+      PGPORT: url.port || '5432',
+      PGUSER: decodeURIComponent(url.username || 'postgres'),
+      PGPASSWORD: decodeURIComponent(url.password),
+      PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
+      PGCONNECT_TIMEOUT: '5',
+      PGCLIENTENCODING: 'UTF8',
+    },
+    label: url.hostname + ':' + (url.port || '5432') + url.pathname,
+  };
 }
 
-function migrateAndImport(config, bundle) {
+// Ejecuta un programa con acceso a la BD: argv sin secretos; credenciales en variables PG* o DATABASE_URL.
+function inDatabase(config, target, argv, input, { quiet = true } = {}) {
+  if (!target) {
+    const command = argv[0] === 'psql' ? 'PGCONNECT_TIMEOUT=3 PGCLIENTENCODING=UTF8 psql "$DATABASE_URL" ' + argv.slice(1).join(' ') : argv.join(' ');
+    return compose(config, ['exec', '-T', 'postgres', 'sh', '-ec', command], { input, quiet });
+  }
+  const passEnv = Object.keys(target.env).flatMap((name) => ['-e', name]);
+  const [program, args] = target.mode === 'docker'
+    ? ['docker', ['run', '--rm', '-i', '--add-host=host.docker.internal:host-gateway', ...passEnv, postgresImage, ...argv]]
+    : [argv[0], argv.slice(1)];
+  const result = spawnSync(program, args, {
+    cwd: root, input, encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024,
+    env: { ...process.env, ...target.env },
+  });
+  if (result.error) throw new Error('No se pudo ejecutar ' + program + ': ' + result.error.message);
+  if (!quiet && result.stdout) process.stdout.write(result.stdout);
+  if (result.stderr) process.stderr.write(result.stderr);
+  if (result.status !== 0) throw new Error('La operación SQL falló en ' + target.label + ' (código ' + result.status + ').');
+  return result.stdout.trim();
+}
+
+function psql(config, input, target = null) {
+  return inDatabase(config, target, ['psql', '-XqAt', '-v', 'ON_ERROR_STOP=1'], input);
+}
+
+// Migraciones pendientes + banco + sal en UNA transacción. El banco y la sal viajan como datos de COPY
+// (CSV con delimitador y comilla de control): nunca se concatenan en texto SQL.
+export function databaseScript(config, bundle) {
   const migrationFiles = fs.readdirSync(path.join(root, 'data', 'migrations'))
     .filter((name) => /^\d{3}_[a-z0-9_]+\.sql$/.test(name)).sort();
   const migrations = migrationFiles.map((name) => {
@@ -170,16 +237,56 @@ function migrateAndImport(config, bundle) {
       '\\endif',
     ].join('\n');
   });
-  psql(config, [
+  const entrada = JSON.stringify({ digest: bundle.digest, perfil: config.profile, banco: bundle.banco, sal: config.sal });
+  return [
+    '\\encoding UTF8',
     'BEGIN;',
-    'SET LOCAL standard_conforming_strings = on;',
     'SELECT pg_advisory_xact_lock(603267855);',
     read('data', 'init.sql'),
     ...migrations,
-    'SELECT app.importar_banco(' + sqlString(bundle.digest) + ', ' + sqlString(config.profile) + ', ' +
-      sqlString(JSON.stringify(bundle.banco)) + '::jsonb);',
+    'CREATE TEMP TABLE track_b_entrada (j text NOT NULL) ON COMMIT DROP;',
+    "COPY track_b_entrada FROM STDIN WITH (FORMAT csv, DELIMITER E'\\x02', QUOTE E'\\x01');",
+    entrada,
+    '\\.',
+    "SELECT app.importar_banco(j::jsonb->>'digest', j::jsonb->>'perfil', j::jsonb->'banco') FROM track_b_entrada;",
+    "SELECT app.fijar_sal(j::jsonb->>'sal') FROM track_b_entrada;",
     'COMMIT;',
-  ].join('\n') + '\n');
+  ].join('\n') + '\n';
+}
+
+function migrateAndImport(config, bundle, target = null) {
+  const output = psql(config, databaseScript(config, bundle), target);
+  const versions = psql(config, 'SELECT string_agg(version, \', \' ORDER BY version) FROM app.migracion;\n', target);
+  console.log('BD: migraciones ' + versions + '; banco vigente ' + bundle.digest.slice(0, 12) + '…');
+  return output;
+}
+
+function dbTests(config, target = null) {
+  inDatabase(config, target, ['psql', '-X', '-v', 'ON_ERROR_STOP=1'], read('tools', 'tests', 'db', 'escenarios.sql'), { quiet: false });
+  if (target?.mode === 'local') {
+    console.log('Prueba de concurrencia omitida con --psql local (requiere sh); usa --psql docker.');
+    return;
+  }
+  // Sin CR: un checkout de Windows con autocrlf no debe romper el script POSIX.
+  inDatabase(config, target, ['sh', '-s'], read('tools', 'tests', 'db', 'concurrencia.sh').replace(/\r\n/g, '\n'), { quiet: false });
+}
+
+function installedBundle(config) {
+  const directory = path.join(config.output, 'paquete');
+  if (!fs.existsSync(path.join(directory, 'manifest.json'))) {
+    throw new Error('Ejecuta primero: node tools/track-b.mjs prepare --profile ' + config.profile);
+  }
+  return loadPackage(directory, config.profile);
+}
+
+async function migrate(config, options) {
+  const target = sqlTarget(options);
+  migrateAndImport(config, installedBundle(config), target);
+  console.log('Base de datos lista en ' + (target ? target.label : 'el Postgres del Compose') + '.');
+}
+
+async function testDb(config, options) {
+  dbTests(config, sqlTarget(options));
 }
 
 const importCredentials = [
@@ -209,8 +316,9 @@ async function bootstrap(config) {
   ];
   compose(config, ['exec', '-T', 'n8n', 'node', '-e', importCredentials], { input: JSON.stringify(credentials) });
   compose(config, ['exec', '-T', 'n8n', 'n8n', 'import:workflow', '--input=/workflows/track-b.json']);
-  compose(config, ['exec', '-T', 'n8n', 'n8n', 'publish:workflow', '--id=' + healthId]);
-  compose(config, ['exec', '-T', 'n8n', 'n8n', 'publish:workflow', '--id=' + packageId]);
+  for (const workflow of renderWorkflows(config, bundle)) {
+    compose(config, ['exec', '-T', 'n8n', 'n8n', 'publish:workflow', '--id=' + workflow.id]);
+  }
   compose(config, ['restart', 'n8n']);
   await waitForWebhook(config);
   console.log('Arranque completo (' + config.profile + '), paquete ABI v1 SHA-256 ' + bundle.digest);
@@ -231,23 +339,26 @@ async function waitForWebhook(config) {
 
 async function test(config) {
   const installed = loadPackage(path.join(config.output, 'paquete'), config.profile);
-  const installedCount = psql(config, "SELECT count(*) FROM app.banco_version WHERE digest = " + sqlString(installed.digest) + ";\n");
-  assert.equal(installedCount, '1', 'El banco verificado debe estar en PostgreSQL.');
+  const installedCount = psql(config, "SELECT count(*) FROM app.banco_version WHERE vigente AND digest = " + sqlString(installed.digest) + ";\n");
+  assert.equal(installedCount, '1', 'El banco verificado debe ser el vigente en PostgreSQL.');
   assert.equal(psql(config, 'SELECT 1;\n'), '1');
-  console.log('SQL: conexión y banco instalado correctos.');
+  console.log('SQL: conexión y banco vigente correctos.');
+  dbTests(config);
+  console.log('SQL: escenarios §8.3, idempotencia, concurrencia y restricciones verificados.');
 
   const expected = { n8n: 'ok', postgres: 'ok', ollama: 'ok', semaforo: 'verde' };
   const health = await fetch(config.localN8n + '/salud', { signal: AbortSignal.timeout(8000) });
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), expected);
-  const privateUrl = config.localN8n + '/b1/salud-instalacion';
-  const unauthenticated = await fetch(privateUrl, { signal: AbortSignal.timeout(8000) });
-  assert.equal(unauthenticated.status, 401);
+  // Basic Auth de instalación en la URL de producción, sin crear datos: sin credencial 401, con credencial 422.
   const { user, password } = config.installation;
   const authorization = 'Basic ' + Buffer.from(user + ':' + password).toString('base64');
-  const authenticated = await fetch(privateUrl, { headers: { authorization }, signal: AbortSignal.timeout(8000) });
-  assert.equal(authenticated.status, 200);
-  assert.deepEqual(await authenticated.json(), expected);
+  const sinCredencial = await fetch(config.localN8n + '/clases', { method: 'POST', body: '{}',
+    headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(8000) });
+  assert.equal(sinCredencial.status, 401);
+  const conCredencial = await fetch(config.localN8n + '/clases', { method: 'POST', body: '{}',
+    headers: { 'content-type': 'application/json', authorization }, signal: AbortSignal.timeout(8000) });
+  assert.equal(conCredencial.status, 422);
   console.log('n8n: webhooks de producción y credenciales verificados.');
 
   if (config.profile === 'mock') {
@@ -269,18 +380,56 @@ async function test(config) {
       { status: 200, body: chatResponse },
     ]);
     console.log('Ollama mock: GET /api/tags y POST /api/chat verificados desde el contenedor n8n.');
+    await e2e(config, { caso: 'todo' });
   }
 }
 
-try {
-  const [command, flag, profile, ...extra] = process.argv.slice(2);
-  if (!['prepare', 'bootstrap', 'test'].includes(command) || flag !== '--profile' ||
-      !['mock', 'real'].includes(profile) || extra.length) {
-    throw new Error('Uso: node tools/track-b.mjs prepare|bootstrap|test --profile mock|real');
+// E2E de caja negra por los webhooks de producción (crea clases sintéticas propias).
+async function e2e(config, options) {
+  const args = [path.join(root, 'tools', 'tests', 'e2e-webhooks.mjs'), '--base', config.localN8n,
+    '--usuario', config.installation.user, '--clave', config.installation.password, '--caso', options.caso ?? 'todo'];
+  const result = spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit', windowsHide: true });
+  if (result.status !== 0) throw new Error('El E2E por webhooks falló (código ' + result.status + ').');
+}
+
+// Valida los servicios desde el consumidor: salud de n8n/PG/Ollama por la URL pública configurada.
+async function health(config) {
+  const url = config.webhookBase + '/salud';
+  const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  const body = await response.json();
+  console.log(url + ' -> ' + response.status + ' ' + JSON.stringify(body));
+  if (response.status !== 200 || body.semaforo !== 'verde') throw new Error('Salud no verde: ' + body.semaforo);
+}
+
+function parseArguments(argv) {
+  const [command, ...rest] = argv;
+  const options = {};
+  for (let index = 0; index < rest.length; index += 2) {
+    const [flag, value] = [rest[index], rest[index + 1]];
+    if (!flag?.startsWith('--') || value === undefined || value.startsWith('--')) throw new Error('Argumento inválido: ' + flag);
+    options[flag.slice(2)] = value;
   }
-  const config = configuration(profile);
-  await { prepare, bootstrap, test }[command](config);
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+  const allowed = { prepare: ['profile'], bootstrap: ['profile'], test: ['profile'], e2e: ['profile', 'caso'], health: ['profile'],
+    migrate: ['profile', 'database-url', 'psql'], 'test-db': ['profile', 'database-url', 'psql'] };
+  if (!allowed[command] || !['mock', 'real'].includes(options.profile) ||
+      Object.keys(options).some((name) => !allowed[command].includes(name))) {
+    throw new Error([
+      'Uso: node tools/track-b.mjs prepare|bootstrap|test|health --profile mock|real',
+      '     node tools/track-b.mjs e2e --profile mock|real [--caso todo|cierre18|pistas]',
+      '     node tools/track-b.mjs migrate|test-db --profile mock|real [--database-url postgresql://…] [--psql docker|local]',
+    ].join('\n'));
+  }
+  return { command, options };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  try {
+    const { command, options } = parseArguments(process.argv.slice(2));
+    const config = configuration(options.profile);
+    const handlers = { prepare, bootstrap, test, migrate, 'test-db': testDb, e2e, health };
+    await handlers[command](config, options);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }
